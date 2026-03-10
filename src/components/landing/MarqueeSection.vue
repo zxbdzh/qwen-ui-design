@@ -45,7 +45,7 @@ const doubleList = [...industries, ...industries]
   display: flex;
   gap: var(--space-4);
   width: max-content;
-  animation: marqueeScroll 25s linear infinite;
+  animation: marqueeScroll 40s linear infinite;
   will-change: transform;
 }
 .marquee-item {

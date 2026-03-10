@@ -72,7 +72,7 @@
           </div>
           <div class="card-visual vision-preview" aria-hidden="true">
             <video
-              src="/src/assets/videos/wanxiang-promo.mp4"
+              src="/src/assets/media/wanxiang-promo.mp4"
               muted
               autoplay
               loop

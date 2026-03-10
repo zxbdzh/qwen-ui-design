@@ -26,19 +26,33 @@ code, pre {
   font-family: var(--font-mono);
 }
 
-/* ── 渐变文字 ── */
+/* ── 渐变文字（修复白边）
+   关键：父元素必须是黑色背景，否则 -webkit-text-fill-color
+   在某些浏览器会露出白色。使用 isolation: isolate 隔离。
+   ── */
 .text-gradient-blue {
   background: var(--gradient-text-blue);
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  /* 确保渲染层隔离，避免白边 */
+  isolation: isolate;
+  display: inline;
 }
 
 .text-gradient-warm {
   background: var(--gradient-text-warm);
   -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  isolation: isolate;
+  display: inline;
 }
 
 /* ── 容器 ── */
@@ -76,16 +90,11 @@ code, pre {
   0%, 100% { box-shadow: 0 0 12px rgba(37,99,235,0.2); }
   50%       { box-shadow: 0 0 32px rgba(37,99,235,0.5); }
 }
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
 
 .animate-fade-in-up  { animation: fadeInUp 0.5s var(--ease-out) both; }
 .animate-fade-in     { animation: fadeIn 0.4s var(--ease-out) both; }
 .animate-slide-left  { animation: slideInLeft 0.5s var(--ease-out) both; }
 .animate-pulse-glow  { animation: pulseGlow 3s ease-in-out infinite; }
-.animate-marquee     { animation: marquee 20s linear infinite; }
 
 /* ── Focus visible ── */
 :focus-visible {
