@@ -88,6 +88,12 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 }
 .navbar-logo { display: flex; align-items: center; flex-shrink: 0; }
 .logo-img {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+.logo-img {
   height: 32px;
   width: auto;
   object-fit: contain;
