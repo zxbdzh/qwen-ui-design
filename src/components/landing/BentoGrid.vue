@@ -153,7 +153,7 @@ import { RouterLink } from 'vue-router'
 .chat-msg { padding: 8px 12px; border-radius: var(--radius-md); font-size: var(--text-xs); max-width: 85%; line-height: 1.5; }
 .chat-msg.user { background: rgba(37,99,235,0.15); border: 1px solid rgba(37,99,235,0.2); color: var(--color-primary-light); align-self: flex-end; }
 .chat-msg.ai { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-secondary); align-self: flex-start; }
-.typing-cursor { animation: cursorBlink 1s step-end infinite; color: #60A5FA; font-weight: bold; }
+.typing-cursor { animation: cursorBlink 1.2s step-end infinite; color: #60A5FA; font-weight: bold; }
 @keyframes cursorBlink { 0%,100%{opacity:1} 50%{opacity:0} }
 .bento-vision { background: #0A0A0A; }
 .vision-preview { flex: 1; position: relative; overflow: hidden; min-height: 120px; }
