@@ -60,7 +60,7 @@
           </div>
           <div class="card-visual chat-preview" aria-hidden="true">
             <div class="chat-msg user">帮我分析这段代码</div>
-            <div class="chat-msg ai"><span class="typing-cursor">|</span> 这是一个递归函数...</div>
+            <div class="chat-msg ai"><span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span> 这是一个递归函数...</div>
           </div>
         </RouterLink>
 
@@ -154,6 +154,11 @@ import { RouterLink } from 'vue-router'
 .chat-msg.user { background: rgba(37,99,235,0.15); border: 1px solid rgba(37,99,235,0.2); color: var(--color-primary-light); align-self: flex-end; }
 .chat-msg.ai { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-secondary); align-self: flex-start; }
 .typing-cursor { animation: cursorBlink 1.2s step-end infinite; color: #60A5FA; font-weight: bold; }
+.typing-dot { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: #60A5FA; margin-right: 2px; animation: dotBounce 1.4s ease-in-out infinite; vertical-align: middle; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes dotBounce { 0%,60%,100%{opacity:0.3;transform:translateY(0)} 30%{opacity:1;transform:translateY(-3px)} }
+@keyframes cursorBlink { 0%,100%{opacity:1} 50%{opacity:0} }
 @keyframes cursorBlink { 0%,100%{opacity:1} 50%{opacity:0} }
 .bento-vision { background: #0A0A0A; }
 .vision-preview { flex: 1; position: relative; overflow: hidden; min-height: 120px; }
