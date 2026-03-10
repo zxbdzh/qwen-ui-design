@@ -2,7 +2,7 @@
   <header class="navbar" :class="{ scrolled: isScrolled }">
     <div class="navbar-inner">
       <RouterLink to="/" class="navbar-logo" aria-label="千问大模型 首页">
-        <span class="logo-text">千问<span class="logo-ai">大模型</span></span>
+        <img src="/src/assets/media/qwen-logo.png" alt="千问大模型" class="logo-img" />
       </RouterLink>
 
       <nav class="navbar-nav" aria-label="主导航">
@@ -87,6 +87,12 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
   padding: 10px var(--space-6); height: 56px;
 }
 .navbar-logo { display: flex; align-items: center; flex-shrink: 0; }
+.logo-img {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
 .logo-text {
   font-family: var(--font-display);
   font-size: var(--text-xl);

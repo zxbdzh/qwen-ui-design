@@ -97,7 +97,13 @@
 
         <!-- 小卡：数据 3 -->
         <div class="bento-card bento-small" style="animation-delay:360ms">
-          <span class="stat-num text-gradient-blue">20万+</span>
+          <span class="stat-num text-gradient-blue">#1</span>
+          <span class="stat-label">全球开源榜首</span>
+        </div>
+
+        <!-- 小卡：数据 4 -->
+        <div class="bento-card bento-small" style="animation-delay:420ms">
+          <span class="stat-num text-gradient-warm">20万+</span>
           <span class="stat-label">衍生模型</span>
         </div>
       </div>
@@ -147,12 +153,12 @@ import { RouterLink } from 'vue-router'
 .chat-msg { padding: 8px 12px; border-radius: var(--radius-md); font-size: var(--text-xs); max-width: 85%; line-height: 1.5; }
 .chat-msg.user { background: rgba(37,99,235,0.15); border: 1px solid rgba(37,99,235,0.2); color: var(--color-primary-light); align-self: flex-end; }
 .chat-msg.ai { background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-secondary); align-self: flex-start; }
-.typing-cursor { animation: cursorBlink 1s step-end infinite; color: var(--color-primary-light); }
+.typing-cursor { animation: cursorBlink 1s step-end infinite; color: #60A5FA; font-weight: bold; }
 @keyframes cursorBlink { 0%,100%{opacity:1} 50%{opacity:0} }
 .bento-vision { background: #0A0A0A; }
 .vision-preview { flex: 1; position: relative; overflow: hidden; min-height: 120px; }
 .vision-video { width: 100%; height: 100%; object-fit: cover; opacity: 0.7; }
-.stat-num { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--weight-bold); line-height: 1; }
+.stat-num { font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--weight-bold); line-height: 1; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
 .stat-label { font-size: var(--text-xs); color: var(--text-muted); }
 @media (max-width: 1024px) { .bento-grid { grid-template-columns: repeat(2, 1fr); } .bento-large { grid-column: span 2; } .bento-medium, .bento-small { grid-column: span 1; } }
 @media (max-width: 640px) { .bento-grid { grid-template-columns: 1fr; } .bento-large, .bento-medium, .bento-small { grid-column: span 1; } .bento-large { min-height: 220px; } }
