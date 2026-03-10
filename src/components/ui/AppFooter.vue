@@ -3,7 +3,7 @@
     <div class="container footer-inner">
       <!-- Brand -->
       <div class="footer-brand">
-        <span class="logo-qwen">Qwen</span><span class="logo-ai">AI</span>
+        <span class="logo-qwen">千问</span><span class="logo-ai">大模型</span>
         <p class="footer-tagline">AI 时代的操作系统<br>助力千行百业的 AI 应用创新实现</p>
       </div>
 
@@ -22,7 +22,7 @@
 
     <div class="footer-bottom">
       <div class="container">
-        <p class="footer-copy">© 2025 Qwen AI Design Project</p>
+        <p class="footer-copy">© 2025 千问 Design Project</p>
         <p class="footer-powered">Powered by 阿里云千问大模型</p>
       </div>
     </div>

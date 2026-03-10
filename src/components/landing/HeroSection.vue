@@ -4,7 +4,7 @@
     <div class="hero-video-wrap" aria-hidden="true">
       <video
         class="hero-video"
-        src="/src/assets/videos/qwen-promo.mp4"
+        src="/src/assets/media/qwen-promo.mp4"
         muted
         autoplay
         loop

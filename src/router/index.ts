@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+﻿import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
 
 const routes: RouteRecordRaw[] = [
@@ -6,73 +6,73 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'Landing',
     component: () => import('@/pages/LandingPage.vue'),
-    meta: { title: 'Qwen AI — 千问大模型' },
+    meta: { title: '千问 — 千问大模型' },
   },
   {
     path: '/coding',
     name: 'Coding',
     component: () => import('@/pages/CodingPage.vue'),
-    meta: { title: 'AI Coding 助手 — Qwen AI' },
+    meta: { title: 'AI Coding 助手 — 千问' },
   },
   {
     path: '/workflow',
     name: 'Workflow',
     component: () => import('@/pages/WorkflowPage.vue'),
-    meta: { title: 'AI 工作流 — Qwen AI' },
+    meta: { title: 'AI 工作流 — 千问' },
   },
   {
     path: '/chat',
     name: 'Chat',
     component: () => import('@/pages/ChatPage.vue'),
-    meta: { title: '千问对话 — Qwen AI' },
+    meta: { title: '千问对话 — 千问' },
   },
   {
     path: '/vision',
     name: 'Vision',
     component: () => import('@/pages/VisionPage.vue'),
-    meta: { title: '万相图像 — Qwen AI' },
+    meta: { title: '万相图像 — 千问' },
   },
   {
     path: '/showcase',
     name: 'Showcase',
     component: () => import('@/pages/ShowcasePage.vue'),
-    meta: { title: '多模态展示 — Qwen AI' },
+    meta: { title: '多模态展示 — 千问' },
   },
   {
     path: '/industries',
     name: 'Industries',
     component: () => import('@/pages/IndustriesPage.vue'),
-    meta: { title: '千行百业 — Qwen AI' },
+    meta: { title: '千行百业 — 千问' },
   },
   {
     path: '/product',
     name: 'Product',
     component: () => import('@/pages/ProductPage.vue'),
-    meta: { title: '产品详情 — Qwen AI' },
+    meta: { title: '产品详情 — 千问' },
   },
   {
     path: '/mobile',
     name: 'Mobile',
     component: () => import('@/pages/MobilePage.vue'),
-    meta: { title: '移动端体验 — Qwen AI' },
+    meta: { title: '移动端体验 — 千问' },
   },
   {
     path: '/brand',
     name: 'Brand',
     component: () => import('@/pages/BrandPage.vue'),
-    meta: { title: '品牌物料 — Qwen AI' },
+    meta: { title: '品牌物料 — 千问' },
   },
   {
     path: '/miniapp',
     name: 'Miniapp',
     component: () => import('@/pages/MiniappPage.vue'),
-    meta: { title: '小程序入口 — Qwen AI' },
+    meta: { title: '小程序入口 — 千问' },
   },
   {
     path: '/about',
     name: 'About',
     component: () => import('@/pages/AboutPage.vue'),
-    meta: { title: '关于我们 — Qwen AI' },
+    meta: { title: '关于我们 — 千问' },
   },
 ]
 

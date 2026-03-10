@@ -1,9 +1,9 @@
 <template>
-  <div class="marquee-section" aria-label="合作场景">
+  <div class="marquee-section" aria-label="千行百业落地场景">
     <div class="marquee-label">千行百业 · 已落地场景</div>
-    <div class="marquee-track" aria-hidden="true">
-      <div class="marquee-inner animate-marquee">
-        <span v-for="item in [...industries, ...industries]" :key="item + Math.random()" class="marquee-item">
+    <div class="marquee-track">
+      <div class="marquee-inner">
+        <span v-for="(item, idx) in doubleList" :key="idx" class="marquee-item">
           {{ item }}
         </span>
       </div>
@@ -17,6 +17,7 @@ const industries: string[] = [
   '智能制造', '电商零售', '游戏娱乐', '科学研究', '智慧城市',
   '智慧农业', '交通物流', '法律服务', '政务办公', '建筑设计',
 ]
+const doubleList = [...industries, ...industries]
 </script>
 
 <style scoped>
@@ -36,12 +37,16 @@ const industries: string[] = [
   text-transform: uppercase;
   margin-bottom: var(--space-6);
 }
-.marquee-track { overflow: hidden; }
+.marquee-track {
+  overflow: hidden;
+  width: 100%;
+}
 .marquee-inner {
   display: flex;
   gap: var(--space-4);
   width: max-content;
-  animation: marquee 25s linear infinite;
+  animation: marqueeScroll 25s linear infinite;
+  will-change: transform;
 }
 .marquee-item {
   display: inline-flex;
@@ -56,7 +61,7 @@ const industries: string[] = [
   white-space: nowrap;
   flex-shrink: 0;
 }
-@keyframes marquee {
+@keyframes marqueeScroll {
   from { transform: translateX(0); }
   to   { transform: translateX(-50%); }
 }

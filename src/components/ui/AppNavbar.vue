@@ -1,10 +1,10 @@
-<template>
+﻿<template>
   <header class="navbar" :class="{ scrolled: isScrolled }">
     <div class="navbar-inner">
       <!-- Logo -->
-      <RouterLink to="/" class="navbar-logo" aria-label="Qwen AI 首页">
-        <img src="/src/assets/logo/qwen-logo.png" alt="千问" class="logo-img" />
-        <span class="logo-text">Qwen <span class="logo-ai">AI</span></span>
+      <RouterLink to="/" class="navbar-logo" aria-label="千问大模型 首页">
+        <img src="/src/assets/media/qwen-logo.png" alt="千问" class="logo-img" />
+        <span class="logo-text">千问<span class="logo-ai">大模型</span></span>
       </RouterLink>
 
       <!-- Desktop Nav -->
