@@ -3,8 +3,14 @@
     <div class="container footer-inner">
       <!-- Brand -->
       <div class="footer-brand">
-        <span class="logo-qwen">千问</span><span class="logo-ai">大模型</span>
-        <p class="footer-tagline">AI 时代的操作系统<br />助力千行百业的 AI 应用创新实现</p>
+        <RouterLink to="/" class="footer-logo" aria-label="千问大模型 首页">
+          <img src="/src/assets/photo/qwen-logo.png" alt="千问大模型" class="logo-img" />
+        </RouterLink>
+        <p class="footer-tagline">
+          AI 时代的操作系统
+          <br />
+          助力千行百业的 AI 应用创新实现
+        </p>
       </div>
 
       <!-- Links -->
@@ -32,8 +38,14 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
 
-interface NavLink { label: string; path: string }
-interface LinkGroup { title: string; links: NavLink[] }
+interface NavLink {
+  label: string
+  path: string
+}
+interface LinkGroup {
+  title: string
+  links: NavLink[]
+}
 
 const linkGroups: LinkGroup[] = [
   {
@@ -78,18 +90,22 @@ const linkGroups: LinkGroup[] = [
   gap: var(--space-4);
 }
 
-.footer-brand > :first-child {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: var(--weight-black);
+.footer-logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  transition: opacity 0.2s;
 }
 
-.logo-qwen { color: var(--text-primary); }
-.logo-ai {
-  background: var(--gradient-hero);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.footer-logo:hover {
+  opacity: 0.85;
+}
+
+.logo-img {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+  display: block;
 }
 
 .footer-tagline {
@@ -127,7 +143,9 @@ const linkGroups: LinkGroup[] = [
   transition: color 0.2s;
 }
 
-.footer-link:hover { color: var(--text-primary); }
+.footer-link:hover {
+  color: var(--text-primary);
+}
 
 /* Bottom bar */
 .footer-bottom {
