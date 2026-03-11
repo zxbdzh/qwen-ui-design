@@ -62,7 +62,7 @@ const linkGroups: LinkGroup[] = [
     links: [
       { label: '多模态展示', path: '/showcase' },
       { label: '千行百业', path: '/industries' },
-      { label: '产品详情', path: '/product' },
+      { label: '产品定价', path: '/price' },
       { label: '关于我们', path: '/about' },
     ],
   },
