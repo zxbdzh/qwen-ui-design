@@ -4,24 +4,24 @@
       <div class="section-header">
         <span class="section-tag">核心能力</span>
         <h2 class="section-title">
-          一个模型，<span class="text-gradient-blue">无所不能</span>
+          一个模型，
+          <span class="text-gradient-blue">无所不能</span>
         </h2>
       </div>
 
       <div class="bento-grid">
         <!-- 大卡 1：AI Coding -->
-        <RouterLink
-          to="/coding"
-          class="bento-card bento-large"
-          style="animation-delay: 0ms"
-        >
+        <RouterLink to="/coding" class="bento-card bento-large" style="animation-delay: 0ms">
           <div class="card-content">
             <span class="card-tag">AI Coding</span>
-            <h3 class="card-title">AI 驱动的<br />智能编程助手</h3>
-            <p class="card-desc">
-              代码生成、补全、重构、解释，让编程效率提升 10 倍
-            </p>
-            <span class="card-link">探索功能
+            <h3 class="card-title">
+              AI 驱动的
+              <br />
+              智能编程助手
+            </h3>
+            <p class="card-desc">代码生成、补全、重构、解释，让编程效率提升 10 倍</p>
+            <span class="card-link">
+              探索功能
               <svg
                 width="14"
                 height="14"
@@ -40,7 +40,7 @@
             <pre
               class="code-block"
             ><code><span class="tok-keyword">def</span> <span class="tok-fn">generate_report</span>(data):
-  <span class="tok-comment"># ✨ AI 自动生成</span>
+  <span class="tok-comment"># AI 自动生成</span>
   result = <span class="tok-string">""</span>
   <span class="tok-keyword">for</span> item <span class="tok-keyword">in</span> data:
     result += process(item)
@@ -60,9 +60,14 @@
         >
           <div class="card-content">
             <span class="card-tag card-tag-green">Workflow</span>
-            <h3 class="card-title">AI 工作流<br />可视化编排</h3>
+            <h3 class="card-title">
+              AI 工作流
+              <br />
+              可视化编排
+            </h3>
             <p class="card-desc">拖拽节点，连接 AI 能力，构建自动化流程</p>
-            <span class="card-link">开始编排
+            <span class="card-link">
+              开始编排
               <svg
                 width="14"
                 height="14"
@@ -87,14 +92,14 @@
         </RouterLink>
 
         <!-- 中卡：对话 -->
-        <RouterLink
-          to="/chat"
-          class="bento-card bento-medium"
-          style="animation-delay: 120ms"
-        >
+        <RouterLink to="/chat" class="bento-card bento-medium" style="animation-delay: 120ms">
           <div class="card-content">
             <span class="card-tag">千问对话</span>
-            <h3 class="card-title">智能问答<br />无所不知</h3>
+            <h3 class="card-title">
+              智能问答
+              <br />
+              无所不知
+            </h3>
           </div>
           <div class="card-visual chat-preview" aria-hidden="true">
             <div class="chat-msg user">帮我分析这段代码</div>
@@ -116,7 +121,11 @@
         >
           <div class="card-content">
             <span class="card-tag card-tag-warm">万相图像</span>
-            <h3 class="card-title">文生图<br />无限创意</h3>
+            <h3 class="card-title">
+              文生图
+              <br />
+              无限创意
+            </h3>
           </div>
           <div class="card-visual vision-preview" aria-hidden="true">
             <video
@@ -172,15 +181,15 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, onBeforeUpdate } from "vue";
-import { RouterLink } from "vue-router";
+import { ref, onMounted, onUnmounted, onBeforeUpdate } from 'vue'
+import { RouterLink } from 'vue-router'
 
 // 🌟 速度控制：数字越大，动画越慢（单位：毫秒）
 // 2000 = 2秒循环一次，3000=3秒（更慢），1000=1秒（更快）
-const ANIMATION_DURATION = 1000;
+const ANIMATION_DURATION = 1000
 
 // 存储3个打字点的DOM元素（左→右顺序）
-const dotRefs = ref<HTMLSpanElement[]>([]);
+const dotRefs = ref<HTMLSpanElement[]>([])
 
 // 收集3个点的DOM，保证顺序是 左→中→右
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -190,70 +199,70 @@ const collectDot = (el: any) => {
 
 // 组件更新前清空，避免重复收集
 onBeforeUpdate(() => {
-  dotRefs.value = [];
-});
+  dotRefs.value = []
+})
 
-let animationId: number | null = null;
+let animationId: number | null = null
 
 // 🌟 修复：左→右依次跳动的核心动画逻辑
 const runAnimation = () => {
   // 没拿到3个点就继续等
   if (dotRefs.value.length !== 3) {
-    animationId = requestAnimationFrame(runAnimation);
-    return;
+    animationId = requestAnimationFrame(runAnimation)
+    return
   }
 
-  const now = Date.now();
+  const now = Date.now()
   // 每个点的延迟时间：左点0延迟，中点延迟1/3周期，右点延迟2/3周期
-  const delayPerDot = ANIMATION_DURATION / 3;
+  const delayPerDot = ANIMATION_DURATION / 3
 
   // 逐个控制3个点（左→中→右）
   dotRefs.value.forEach((dot, index) => {
     // 核心：越靠右的点，延迟越久，实现左到右依次跳
-    const dotDelay = index * delayPerDot;
+    const dotDelay = index * delayPerDot
     // 计算当前点的相对时间，处理负数（延迟未到的情况）
-    let relativeTime = (now - dotDelay) % ANIMATION_DURATION;
-    if (relativeTime < 0) relativeTime += ANIMATION_DURATION;
-    const dotProgress = relativeTime / ANIMATION_DURATION;
+    let relativeTime = (now - dotDelay) % ANIMATION_DURATION
+    if (relativeTime < 0) relativeTime += ANIMATION_DURATION
+    const dotProgress = relativeTime / ANIMATION_DURATION
 
     // 计算透明度和上下位移
-    let opacity = 0.2;
-    let translateY = 0;
+    let opacity = 0.2
+    let translateY = 0
 
     // 0~30% 时间：从暗到亮，向上弹起
     if (dotProgress < 0.3) {
-      const t = dotProgress / 0.3;
-      opacity = 0.2 + 0.8 * t;
-      translateY = -4 * t;
+      const t = dotProgress / 0.3
+      opacity = 0.2 + 0.8 * t
+      translateY = -4 * t
     }
     // 30%~60% 时间：从亮到暗，落回原位
     else if (dotProgress < 0.6) {
-      const t = (dotProgress - 0.3) / 0.3;
-      opacity = 1 - 0.8 * t;
-      translateY = -4 * (1 - t);
+      const t = (dotProgress - 0.3) / 0.3
+      opacity = 1 - 0.8 * t
+      translateY = -4 * (1 - t)
     }
     // 60%~100% 时间：保持暗的静止状态
 
     // 应用样式到DOM
-    dot.style.opacity = opacity.toString();
-    dot.style.transform = `translateY(${translateY}px)`;
-  });
+    dot.style.opacity = opacity.toString()
+    dot.style.transform = `translateY(${translateY}px)`
+  })
 
   // 持续循环动画
-  animationId = requestAnimationFrame(runAnimation);
-};
+  animationId = requestAnimationFrame(runAnimation)
+}
 
 // 挂载后启动动画
 onMounted(() => {
-  runAnimation();
-});
+  runAnimation()
+})
 
 // 组件销毁时清除动画，避免内存泄漏
 onUnmounted(() => {
   if (animationId) {
-    cancelAnimationFrame(animationId);
+    cancelAnimationFrame(animationId)
   }
-});
+})
 </script>
 
 <style scoped>
