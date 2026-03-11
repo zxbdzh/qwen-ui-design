@@ -60,17 +60,9 @@
             </div>
           </div>
           <div class="capability-stats">
-            <div class="stat-item">
-              <span class="stat-value">100+</span>
-              <span class="stat-label">支持语言</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">98.5%</span>
-              <span class="stat-label">翻译准确率</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value" v-text="'<100ms'" />
-              <span class="stat-label">响应延迟</span>
+            <div v-for="(stat, idx) in statsData.language" :key="idx" class="stat-item">
+              <span class="stat-value">{{ stat.display }}</span>
+              <span class="stat-label">{{ ['支持语言', '翻译准确率', '响应延迟'][idx] }}</span>
             </div>
           </div>
         </div>
@@ -105,17 +97,9 @@
             </div>
           </div>
           <div class="capability-stats">
-            <div class="stat-item">
-              <span class="stat-value">4K</span>
-              <span class="stat-label">最高分辨率</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">99.2%</span>
-              <span class="stat-label">识别准确率</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">50+</span>
-              <span class="stat-label">支持语言</span>
+            <div v-for="(stat, idx) in statsData.vision" :key="idx" class="stat-item">
+              <span class="stat-value">{{ stat.display }}</span>
+              <span class="stat-label">{{ ['最高分辨率', '识别准确率', '支持语言'][idx] }}</span>
             </div>
           </div>
         </div>
@@ -159,17 +143,9 @@
             </div>
           </div>
           <div class="capability-stats">
-            <div class="stat-item">
-              <span class="stat-value">20+</span>
-              <span class="stat-label">音色选择</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">95%</span>
-              <span class="stat-label">识别准确率</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">实时</span>
-              <span class="stat-label">流式输出</span>
+            <div v-for="(stat, idx) in statsData.audio" :key="idx" class="stat-item">
+              <span class="stat-value">{{ stat.display }}</span>
+              <span class="stat-label">{{ ['音色选择', '识别准确率', '流式输出'][idx] }}</span>
             </div>
           </div>
         </div>
@@ -215,17 +191,9 @@
             </div>
           </div>
           <div class="capability-stats">
-            <div class="stat-item">
-              <span class="stat-value">200+</span>
-              <span class="stat-label">编程语言</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">85%</span>
-              <span class="stat-label">一次正确率</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">10x</span>
-              <span class="stat-label">开发效率</span>
+            <div v-for="(stat, idx) in statsData.code" :key="idx" class="stat-item">
+              <span class="stat-value">{{ stat.display }}</span>
+              <span class="stat-label">{{ ['编程语言', '一次正确率', '开发效率'][idx] }}</span>
             </div>
           </div>
         </div>
@@ -253,7 +221,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, reactive, onMounted, onUnmounted, watch } from 'vue'
 import {
   MessageSquare,
   Languages,
@@ -289,6 +257,84 @@ const voices = [
 ]
 
 const selectedVoice = ref('zh-female')
+
+// 数字动画数据
+
+const statsData = reactive({
+  language: [
+    { target: 100, display: '0+', suffix: '+', animated: false },
+    { target: 98.5, display: '0%', suffix: '%', animated: false },
+    { target: 100, display: '<0ms', suffix: 'ms', animated: false },
+  ],
+  vision: [
+    { target: 4, display: '0K', suffix: 'K', animated: false },
+    { target: 99.2, display: '0%', suffix: '%', animated: false },
+    { target: 50, display: '0+', suffix: '+', animated: false },
+  ],
+  audio: [
+    { target: 20, display: '0+', suffix: '+', animated: false },
+    { target: 95, display: '0%', suffix: '%', animated: false },
+    { target: 0, display: '实时', suffix: '', animated: false },
+  ],
+  code: [
+    { target: 200, display: '0+', suffix: '+', animated: false },
+    { target: 85, display: '0%', suffix: '%', animated: false },
+    { target: 10, display: '0x', suffix: 'x', animated: false },
+  ],
+})
+
+function animateStats(tabId: string) {
+  const stats = statsData[tabId as keyof typeof statsData]
+  if (!stats) return
+
+  stats.forEach((stat, index) => {
+    if (stat.animated) return
+    stat.animated = true
+
+    if (stat.target === 0) {
+      stat.display = '实时'
+      return
+    }
+
+    const duration = 1500
+    const startTime = window.performance.now()
+
+    function update(currentTime: number) {
+      const elapsed = currentTime - startTime
+      const progress = Math.min(elapsed / duration, 1)
+      const eased = 1 - Math.pow(1 - progress, 4)
+      const current = stat.target * eased
+
+      if (stat.target === 98.5 || stat.target === 99.2) {
+        stat.display = current.toFixed(1) + stat.suffix
+      } else if (stat.target === 100 && stat.suffix === 'ms') {
+        stat.display = '<' + Math.floor(current) + stat.suffix
+      } else {
+        stat.display = Math.floor(current) + stat.suffix
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(update)
+      }
+    }
+
+    requestAnimationFrame(update)
+  })
+}
+
+onMounted(() => {
+  // 初始加载时触发当前 tab 的动画
+  setTimeout(() => animateStats(activeTab.value), 300)
+})
+
+onUnmounted(() => {
+  // cleanup
+})
+
+// 监听 tab 切换
+watch(activeTab, newTab => {
+  setTimeout(() => animateStats(newTab), 100)
+})
 </script>
 
 <style scoped>
@@ -325,7 +371,6 @@ const selectedVoice = ref('zh-female')
 .tab-nav {
   display: flex;
   justify-content: center;
-  gap: var(--space-2);
   margin-bottom: var(--space-8);
   position: relative;
   background: var(--bg-surface);
@@ -337,8 +382,10 @@ const selectedVoice = ref('zh-female')
 .tab-btn {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  padding: 12px 24px;
+  flex: 1;
+  padding: 12px 16px;
   font-size: var(--text-sm);
   font-weight: var(--weight-medium);
   color: var(--text-secondary);
@@ -361,9 +408,9 @@ const selectedVoice = ref('zh-female')
 .tab-indicator {
   position: absolute;
   top: 6px;
+  bottom: 6px;
   left: 6px;
   width: calc(25% - 6px);
-  height: calc(100% - 12px);
   background: var(--color-primary);
   border-radius: var(--radius-md);
   transition: transform 0.3s ease;

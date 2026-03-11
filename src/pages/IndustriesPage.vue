@@ -8,31 +8,18 @@
 
     <!-- 数据统计 -->
     <section class="stats-section">
-      <div class="stat-card">
-        <span class="stat-number">100万+</span>
-        <span class="stat-label">企业用户</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-number">400+</span>
-        <span class="stat-label">模型能力</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-number">50+</span>
-        <span class="stat-label">行业覆盖</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-number">99.9%</span>
-        <span class="stat-label">服务可用性</span>
+      <div v-for="stat in stats" :key="stat.label" class="stat-card">
+        <span class="stat-number">{{ stat.display }}</span>
+        <span class="stat-label">{{ stat.label }}</span>
       </div>
     </section>
 
     <!-- 行业卡片 Masonry 布局 -->
     <section class="industries-grid">
       <div
-        v-for="(industry, index) in industries"
+        v-for="industry in industries"
         :key="industry.id"
         class="industry-card"
-        :style="{ gridRow: getGridRow(index) }"
       >
         <div class="card-image">
           <img :src="industry.image" :alt="industry.name" />
@@ -82,6 +69,7 @@
 </template>
 
 <script setup lang="ts">
+import { reactive, onMounted, onUnmounted } from 'vue'
 import {
   Car,
   HeartPulse,
@@ -103,6 +91,69 @@ interface Industry {
   icon: typeof Car
   image: string
 }
+
+// 数字动画数据
+const stats = reactive([
+  { target: 1000000, display: '0', label: '企业用户', animated: false },
+  { target: 400, display: '0+', label: '模型能力', animated: false },
+  { target: 50, display: '0+', label: '行业覆盖', animated: false },
+  { target: 99.9, display: '0%', label: '服务可用性', animated: false },
+])
+
+function animateStats() {
+  stats.forEach(stat => {
+    if (stat.animated) return
+    stat.animated = true
+
+    const duration = 2000
+    const startTime = window.performance.now()
+
+    function update(currentTime: number) {
+      const elapsed = currentTime - startTime
+      const progress = Math.min(elapsed / duration, 1)
+      const eased = 1 - Math.pow(1 - progress, 4)
+      const current = stat.target * eased
+
+      if (stat.target >= 10000) {
+        stat.display = Math.floor(current / 10000) + '万+'
+      } else if (stat.target === 99.9) {
+        stat.display = current.toFixed(1) + '%'
+      } else {
+        stat.display = Math.floor(current) + '+'
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(update)
+      }
+    }
+
+    requestAnimationFrame(update)
+  })
+}
+
+let observer: IntersectionObserver | null = null
+
+onMounted(() => {
+  const statsSection = document.querySelector('.stats-section')
+  if (statsSection) {
+    observer = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            animateStats()
+            observer?.disconnect()
+          }
+        })
+      },
+      { threshold: 0.3 }
+    )
+    observer.observe(statsSection)
+  }
+})
+
+onUnmounted(() => {
+  observer?.disconnect()
+})
 
 const industries: Industry[] = [
   {
@@ -187,10 +238,6 @@ const industries: Industry[] = [
   },
 ]
 
-function getGridRow(index: number): string {
-  const heights = ['span 1', 'span 2', 'span 1', 'span 1', 'span 2', 'span 1', 'span 1', 'span 2', 'span 1', 'span 1']
-  return heights[index % heights.length]
-}
 </script>
 
 <style scoped>
@@ -314,9 +361,10 @@ function getGridRow(index: number): string {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--gradient-primary);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  color: white;
+  color: var(--color-primary-light);
   margin-bottom: var(--space-3);
 }
 

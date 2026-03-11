@@ -13,11 +13,6 @@
         </RouterLink>
       </nav>
 
-      <div class="navbar-actions">
-        <RouterLink to="/coding" class="btn-ghost">登录</RouterLink>
-        <RouterLink to="/coding" class="btn-cta">立即体验</RouterLink>
-      </div>
-
       <button
         class="mobile-toggle"
         :aria-expanded="menuOpen"
@@ -40,9 +35,6 @@
           @click="menuOpen = false"
         >
           {{ item.label }}
-        </RouterLink>
-        <RouterLink to="/coding" class="btn-cta drawer-cta" @click="menuOpen = false">
-          立即体验
         </RouterLink>
       </div>
     </Transition>
@@ -67,8 +59,6 @@ const navItems: NavItem[] = [
   { path: '/workflow', label: '工作流' },
   { path: '/chat', label: '千问对话' },
   { path: '/vision', label: '万相图像' },
-  { path: '/showcase', label: '能力展示' },
-  { path: '/industries', label: '千行百业' },
 ]
 
 function onScroll() {
@@ -103,16 +93,15 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
 .navbar-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  justify-content: center;
   padding: 10px var(--space-6);
   height: 56px;
 }
 .navbar-nav {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  flex: 1;
 }
 .nav-link {
   padding: 6px 12px;
@@ -133,52 +122,11 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.08);
 }
-.navbar-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-shrink: 0;
-}
-.btn-ghost {
-  padding: 6px 14px;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-medium);
-  color: var(--text-secondary);
-  border-radius: var(--radius-md);
-  transition:
-    color 0.15s,
-    background 0.15s;
-  cursor: pointer;
-}
-.btn-ghost:hover {
-  color: var(--text-primary);
-  background: rgba(255, 255, 255, 0.06);
-}
-.btn-cta {
-  padding: 7px 18px;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: white;
-  background: var(--color-cta);
-  border-radius: var(--radius-md);
-  transition:
-    background 0.15s,
-    transform 0.15s,
-    box-shadow 0.15s;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.btn-cta:hover {
-  background: var(--color-cta-hover);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-glow-cta);
-}
 .mobile-toggle {
   display: none;
   flex-direction: column;
   gap: 5px;
   padding: var(--space-2);
-  margin-left: auto;
   cursor: pointer;
   border-radius: var(--radius-sm);
   transition: background 0.15s;
@@ -225,11 +173,6 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.06);
 }
-.drawer-cta {
-  margin-top: var(--space-2);
-  text-align: center;
-  padding: 12px;
-}
 .drawer-enter-active,
 .drawer-leave-active {
   transition:
@@ -242,8 +185,7 @@ onUnmounted(() => window.removeEventListener('scroll', onScroll))
   transform: translateY(-8px);
 }
 @media (max-width: 768px) {
-  .navbar-nav,
-  .navbar-actions {
+  .navbar-nav {
     display: none;
   }
   .mobile-toggle {

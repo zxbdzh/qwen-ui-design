@@ -148,34 +148,15 @@
         </RouterLink>
 
         <!-- 小卡：数据 1-6 -->
-        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '400ms' }">
-          <span class="stat-num text-gradient-blue">100万+</span>
-          <span class="stat-label">企业客户</span>
-        </div>
-
-        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '450ms' }">
-          <span class="stat-num text-gradient-warm">400+</span>
-          <span class="stat-label">开源模型</span>
-        </div>
-
-        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '500ms' }">
-          <span class="stat-num text-gradient-blue">#1</span>
-          <span class="stat-label">全球开源榜首</span>
-        </div>
-
-        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '550ms' }">
-          <span class="stat-num text-gradient-warm">20万+</span>
-          <span class="stat-label">衍生模型</span>
-        </div>
-
-        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '600ms' }">
-          <span class="stat-num text-gradient-warm">99%</span>
-          <span class="stat-label">用户满意度</span>
-        </div>
-
-        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '650ms' }">
-          <span class="stat-num text-gradient-blue">7×24h</span>
-          <span class="stat-label">全天候服务</span>
+        <div
+          v-for="(stat, index) in stats"
+          :key="stat.label"
+          :ref="el => statRefs[index] = el as HTMLElement"
+          class="bento-card bento-small reveal-item"
+          :style="{ '--delay': `${400 + index * 50}ms` }"
+        >
+          <span class="stat-num" :class="stat.colorClass">{{ stat.display }}</span>
+          <span class="stat-label">{{ stat.label }}</span>
         </div>
       </div>
     </div>
@@ -183,7 +164,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, reactive, onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
 
 // 滚动触发动画
@@ -199,6 +180,52 @@ const fullText = '这是一个递归函数，用于遍历数据结构...'
 // 流式输出控制
 let streamTimeout: number | null = null
 let charIndex = 0
+
+// 统计数据
+const statRefs = ref<HTMLElement[]>([])
+const stats = reactive([
+  { target: 1000000, display: '0', label: '企业客户', colorClass: 'text-gradient-blue', animated: false },
+  { target: 400, display: '0+', label: '开源模型', colorClass: 'text-gradient-warm', animated: false },
+  { target: 1, display: '#0', label: '全球开源榜首', colorClass: 'text-gradient-blue', animated: false },
+  { target: 200000, display: '0', label: '衍生模型', colorClass: 'text-gradient-warm', animated: false },
+  { target: 99, display: '0%', label: '用户满意度', colorClass: 'text-gradient-warm', animated: false },
+  { target: 24, display: '7×0h', label: '全天候服务', colorClass: 'text-gradient-blue', animated: false },
+])
+
+// 数字动画
+function animateNumber(stat: typeof stats[0]) {
+  if (stat.animated) return
+  stat.animated = true
+
+  const duration = 2000
+  const startTime = window.performance.now()
+
+  function update(currentTime: number) {
+    const elapsed = currentTime - startTime
+    const progress = Math.min(elapsed / duration, 1)
+    const eased = 1 - Math.pow(1 - progress, 4)
+
+    const current = Math.floor(stat.target * eased)
+
+    if (stat.target >= 10000) {
+      stat.display = Math.floor(current / 10000) + '万+'
+    } else if (stat.label === '全球开源榜首') {
+      stat.display = '#' + current
+    } else if (stat.label === '用户满意度') {
+      stat.display = current + '%'
+    } else if (stat.label === '全天候服务') {
+      stat.display = '7×24h'
+    } else {
+      stat.display = current + '+'
+    }
+
+    if (progress < 1) {
+      requestAnimationFrame(update)
+    }
+  }
+
+  requestAnimationFrame(update)
+}
 
 const startStreaming = () => {
   // 先显示打字点
@@ -248,6 +275,18 @@ onMounted(() => {
             const tag = entry.target.querySelector('.card-tag')
             if (tag?.textContent === '千问对话' && !showTypingDots.value && !streamedText.value) {
               startStreaming()
+            }
+          }
+
+          // 检测统计卡片，启动数字动画
+          if (entry.target.classList.contains('bento-small')) {
+            const index = Array.from(cards).indexOf(entry.target)
+            const visibleStats = cards.length - stats.length
+            if (index >= visibleStats) {
+              const statIndex = index - visibleStats
+              if (statIndex >= 0 && statIndex < stats.length) {
+                animateNumber(stats[statIndex])
+              }
             }
           }
         }
