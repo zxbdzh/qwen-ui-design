@@ -43,8 +43,28 @@
       </div>
     </header>
 
+    <!-- 移动端视图切换器 -->
+    <div v-if="isMobile" class="mobile-view-switcher">
+      <button
+        class="switcher-tab"
+        :class="{ active: mobileView === 'chat' }"
+        @click="mobileView = 'chat'"
+      >
+        <MessageCircle :size="14" />
+        <span>AI 助手</span>
+      </button>
+      <button
+        class="switcher-tab"
+        :class="{ active: mobileView === 'code' }"
+        @click="mobileView = 'code'"
+      >
+        <Code2 :size="14" />
+        <span>编辑器</span>
+      </button>
+    </div>
+
     <div class="ide-body">
-      <aside class="file-tree" aria-label="文件浏览器">
+      <aside v-show="showCodeEditor" class="file-tree" aria-label="文件浏览器">
         <div class="tree-header">
           <FolderOpen :size="13" />
           <span>资源管理器</span>
@@ -100,7 +120,7 @@
           </div>
         </div>
       </aside>
-      <main class="code-editor" aria-label="代码编辑器">
+      <main v-show="showCodeEditor" class="code-editor" aria-label="代码编辑器">
         <div class="editor-breadcrumb">
           <span class="bc">qwen-project</span>
           <ChevronRight :size="11" class="bc-sep" />
@@ -170,7 +190,7 @@
         </div>
       </main>
 
-      <aside class="ai-panel" aria-label="AI 对话面板">
+      <aside v-show="showAiPanel" class="ai-panel" aria-label="AI 对话面板">
         <div class="ai-panel-header">
           <div class="ai-identity">
             <div class="qwen-avatar">
@@ -289,7 +309,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
+import { ref, nextTick, computed } from 'vue'
 import {
   X,
   Plus,
@@ -315,6 +335,8 @@ import {
   RotateCcw,
   Bug,
   Wrench,
+  Code2,
+  MessageCircle,
 } from 'lucide-vue-next'
 import qwenLogo from '@/assets/photo/qwen-logo.png'
 
@@ -495,6 +517,22 @@ const isTyping = ref(false)
 const inputText = ref('')
 const contextHint = ref(true)
 let msgId = 10
+
+// 移动端视图切换
+const mobileView = ref<'chat' | 'code'>('chat')
+const isMobile = ref(false)
+
+// 检测移动端
+if (typeof window !== 'undefined') {
+  const checkMobile = () => {
+    isMobile.value = window.innerWidth < 768
+  }
+  checkMobile()
+  window.addEventListener('resize', checkMobile)
+}
+
+const showCodeEditor = computed(() => !isMobile.value || mobileView.value === 'code')
+const showAiPanel = computed(() => !isMobile.value || mobileView.value === 'chat')
 
 const quickActions = [
   { label: '解释代码', prompt: '请解释当前选中的代码', icon: MessageSquare },
@@ -1032,6 +1070,7 @@ function copyCode(content: string) {
   font-size: 11px;
   vertical-align: middle;
   animation: fadeIn 0.2s;
+  animation-duration: 0.5s !important;
 }
 @keyframes fadeIn {
   from {
@@ -1280,6 +1319,7 @@ function copyCode(content: string) {
   gap: 8px;
   align-items: flex-start;
   animation: msgIn 0.2s;
+  animation-duration: 0.5s !important;
 }
 @keyframes msgIn {
   from {
@@ -1403,6 +1443,7 @@ function copyCode(content: string) {
   border-radius: 50%;
   background: var(--text-muted);
   animation: blink 1.2s infinite;
+  animation-duration: 0.5s !important;
 }
 .typing-dots span:nth-child(2) {
   animation-delay: 0.2s;
@@ -1411,14 +1452,17 @@ function copyCode(content: string) {
   animation-delay: 0.4s;
 }
 @keyframes blink {
-  0%,
-  100% {
-    opacity: 0.3;
-    transform: scale(0.9);
+  0% {
+    opacity: 1;
+    transform: scale(1);
   }
   50% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  100% {
     opacity: 1;
-    transform: scale(1.1);
+    transform: scale(1);
   }
 }
 .msg-enter-active {
@@ -1545,16 +1589,95 @@ function copyCode(content: string) {
     width: 300px;
   }
 }
+/* 移动端视图切换器 */
+.mobile-view-switcher {
+  display: none;
+  position: fixed;
+  bottom: 88px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  padding: 4px;
+  z-index: 100;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+.switcher-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  color: var(--text-muted);
+  border-radius: var(--radius-full);
+  transition: all 0.2s ease;
+}
+.switcher-tab.active {
+  background: var(--color-primary);
+  color: white;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+}
+.switcher-tab:not(.active):active {
+  background: rgba(255, 255, 255, 0.05);
+}
+
 @media (max-width: 768px) {
+  .mobile-view-switcher {
+    display: flex;
+  }
   .file-tree {
     display: none;
   }
   .ai-panel {
-    display: none;
+    width: 100% !important;
+    min-width: 100% !important;
+    border-left: none;
+  }
+  .code-editor {
+    width: 100% !important;
   }
   .coding-page {
-    height: calc(100vh - 72px);
+    height: calc(100vh - 72px - 56px);
     margin-top: 72px;
+    padding-bottom: 56px;
+  }
+  .ide-topbar {
+    padding: 0 8px;
+  }
+  .ide-toolbar {
+    display: none;
+  }
+  .ide-tabs {
+    max-width: 100%;
+  }
+  .editor-ai-bar {
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .ai-bar-btn {
+    flex-shrink: 0;
+  }
+  .editor-statusbar {
+    overflow-x: auto;
+  }
+  .ai-panel-header {
+    padding: 10px 12px;
+  }
+  .ai-messages {
+    padding: 8px;
+  }
+  .ai-quick-actions {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 10px;
+  }
+  .quick-btn {
+    flex-shrink: 0;
+  }
+  .ai-input {
+    font-size: 16px; /* 防止iOS缩放 */
   }
 }
 </style>
