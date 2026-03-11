@@ -15,14 +15,20 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
   font-family: var(--font-display);
   font-weight: var(--weight-bold);
   line-height: var(--leading-tight);
   color: var(--text-primary);
 }
 
-code, pre {
+code,
+pre {
   font-family: var(--font-mono);
 }
 
@@ -64,37 +70,68 @@ code, pre {
 }
 
 @media (min-width: 1440px) {
-  .container { max-width: var(--container-xl); }
+  .container {
+    max-width: var(--container-xl);
+  }
 }
 
 /* ── dot-grid 背景 ── */
 .dot-grid {
-  background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
 /* ── 动画 ── */
 @keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 @keyframes slideInLeft {
-  from { opacity: 0; transform: translateX(-20px); }
-  to   { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 @keyframes pulseGlow {
-  0%, 100% { box-shadow: 0 0 12px rgba(37,99,235,0.2); }
-  50%       { box-shadow: 0 0 32px rgba(37,99,235,0.5); }
+  0%,
+  100% {
+    box-shadow: 0 0 12px rgba(37, 99, 235, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 32px rgba(37, 99, 235, 0.5);
+  }
 }
 
-.animate-fade-in-up  { animation: fadeInUp 0.5s var(--ease-out) both; }
-.animate-fade-in     { animation: fadeIn 0.4s var(--ease-out) both; }
-.animate-slide-left  { animation: slideInLeft 0.5s var(--ease-out) both; }
-.animate-pulse-glow  { animation: pulseGlow 3s ease-in-out infinite; }
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s var(--ease-out) both;
+}
+.animate-fade-in {
+  animation: fadeIn 0.4s var(--ease-out) both;
+}
+.animate-slide-left {
+  animation: slideInLeft 0.5s var(--ease-out) both;
+}
+.animate-pulse-glow {
+  animation: pulseGlow 3s ease-in-out infinite;
+}
 
 /* ── Focus visible ── */
 :focus-visible {
@@ -104,18 +141,44 @@ code, pre {
 }
 
 /* ── 滚动条 ── */
-::-webkit-scrollbar { width: 5px; height: 5px; }
-::-webkit-scrollbar-track { background: var(--bg-surface); }
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-surface);
+}
 ::-webkit-scrollbar-thumb {
   background: var(--border-default);
   border-radius: var(--radius-full);
 }
-::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+::-webkit-scrollbar-thumb:hover {
+  background: var(--border-strong);
+}
 
 /* ── prefers-reduced-motion ── */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+.vue-flow__node-output {
+  background: transparent !important;
+  padding: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  outline: none !important;
+  border-radius: var(--radius-md) !important;
+}
+
+/* 修复选中状态的粉色边框叠加问题 */
+.vue-flow__node-output .workflow-node.selected {
+  border-color: #f472b6 !important;
+  box-shadow: 0 0 0 2px rgba(244, 114, 182, 0.2) !important;
+  background: var(--bg-surface) !important;
 }
