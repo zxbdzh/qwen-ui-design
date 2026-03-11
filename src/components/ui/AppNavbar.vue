@@ -2,7 +2,7 @@
   <header class="navbar" :class="{ scrolled: isScrolled }">
     <div class="navbar-inner">
       <RouterLink to="/" class="navbar-logo" aria-label="千问大模型 首页">
-        <img src="/src/assets/media/qwen-logo.png" alt="千问大模型" class="logo-img" />
+        <img src="/src/assets/photo/qwen-logo.png" alt="千问大模型" class="logo-img" />
       </RouterLink>
 
       <nav class="navbar-nav" aria-label="主导航">
