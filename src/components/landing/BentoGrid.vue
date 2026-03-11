@@ -21,8 +21,7 @@
             <p class="card-desc">
               代码生成、补全、重构、解释，让编程效率提升 10 倍
             </p>
-            <span class="card-link"
-              >探索功能
+            <span class="card-link">探索功能
               <svg
                 width="14"
                 height="14"
@@ -63,8 +62,7 @@
             <span class="card-tag card-tag-green">Workflow</span>
             <h3 class="card-title">AI 工作流<br />可视化编排</h3>
             <p class="card-desc">拖拽节点，连接 AI 能力，构建自动化流程</p>
-            <span class="card-link"
-              >开始编排
+            <span class="card-link">开始编排
               <svg
                 width="14"
                 height="14"
@@ -102,9 +100,9 @@
             <div class="chat-msg user">帮我分析这段代码</div>
             <div class="chat-msg ai">
               <!-- 左→右三个点，依次跳动 -->
-              <span class="typing-dot" :ref="collectDot"></span>
-              <span class="typing-dot" :ref="collectDot"></span>
-              <span class="typing-dot" :ref="collectDot"></span>
+              <span :ref="collectDot" class="typing-dot" />
+              <span :ref="collectDot" class="typing-dot" />
+              <span :ref="collectDot" class="typing-dot" />
               这是一个递归函数...
             </div>
           </div>
@@ -185,9 +183,10 @@ const ANIMATION_DURATION = 1000;
 const dotRefs = ref<HTMLSpanElement[]>([]);
 
 // 收集3个点的DOM，保证顺序是 左→中→右
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const collectDot = (el: any) => {
-  if (el) dotRefs.value.push(el);
-};
+  if (el) dotRefs.value.push(el)
+}
 
 // 组件更新前清空，避免重复收集
 onBeforeUpdate(() => {

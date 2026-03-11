@@ -1,0 +1,9 @@
+dist
+node_modules
+*.local
+*.log*
+.idea
+.vscode
+public
+pnpm-lock.yaml
+阿里云*

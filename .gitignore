@@ -15,6 +15,7 @@ pnpm-debug.log*
 .vscode/*
 !.vscode/extensions.json
 .idea/
+.cursor
 *.sw?
 
 # OS
@@ -36,3 +37,6 @@ read_docs.py
 # md
 *.md
 !README.md
+
+# rule
+.cursorrules

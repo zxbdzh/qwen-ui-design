@@ -1,6 +1,6 @@
 <template>
   <section class="cta-section">
-    <div class="cta-glow" aria-hidden="true"></div>
+    <div class="cta-glow" aria-hidden="true" />
     <div class="container cta-inner">
       <span class="cta-tag">立即开始</span>
       <h2 class="cta-title">
@@ -11,7 +11,7 @@
       <div class="cta-actions">
         <RouterLink to="/coding" class="btn-cta-lg">
           免费体验
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
         </RouterLink>
         <RouterLink to="/about" class="btn-ghost-lg">了解更多</RouterLink>
       </div>

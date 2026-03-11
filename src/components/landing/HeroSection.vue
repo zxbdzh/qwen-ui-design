@@ -16,28 +16,41 @@
 
     <div class="container hero-content">
       <!-- Badge -->
-      <div class="hero-badge animate-fade-in-up" style="animation-delay:0ms">
+      <div class="hero-badge animate-fade-in-up" style="animation-delay: 0ms">
         <span class="badge-dot" />
         第18届大广赛 · 阿里云命题 · UI 类
       </div>
 
       <!-- Title -->
-      <h1 class="hero-title animate-fade-in-up" style="animation-delay:100ms">
-        千问大模型<br />
+      <h1 class="hero-title animate-fade-in-up" style="animation-delay: 100ms">
+        千问大模型
+        <br />
         <span class="text-gradient-blue">AI 时代的操作系统</span>
       </h1>
 
       <!-- Subtitle -->
-      <p class="hero-sub animate-fade-in-up" style="animation-delay:200ms">
-        助力千行百业的 AI 应用创新实现<br />
+      <p class="hero-sub animate-fade-in-up" style="animation-delay: 200ms">
+        助力千行百业的 AI 应用创新实现
+        <br />
         让每一个想象力，都能在 AI 时代变为现实
       </p>
 
       <!-- CTA -->
-      <div class="hero-cta animate-fade-in-up" style="animation-delay:300ms">
+      <div class="hero-cta animate-fade-in-up" style="animation-delay: 300ms">
         <RouterLink to="/coding" class="cta-orange">
           立即体验
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
         </RouterLink>
         <RouterLink to="/showcase" class="cta-ghost">探索能力</RouterLink>
       </div>
@@ -74,8 +87,8 @@ import { RouterLink } from 'vue-router'
   inset: 0;
   background: linear-gradient(
     to bottom,
-    rgba(0,0,0,0.3) 0%,
-    rgba(0,0,0,0.6) 60%,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(0, 0, 0, 0.6) 60%,
     var(--bg-base) 100%
   );
 }
@@ -92,8 +105,8 @@ import { RouterLink } from 'vue-router'
   align-items: center;
   gap: var(--space-2);
   padding: 5px 14px;
-  background: rgba(37,99,235,0.1);
-  border: 1px solid rgba(37,99,235,0.25);
+  background: rgba(37, 99, 235, 0.1);
+  border: 1px solid rgba(37, 99, 235, 0.25);
   border-radius: var(--radius-full);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
@@ -138,7 +151,10 @@ import { RouterLink } from 'vue-router'
   color: white;
   background: var(--color-cta);
   border-radius: var(--radius-md);
-  transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    transform 0.15s,
+    box-shadow 0.15s;
   cursor: pointer;
 }
 .cta-orange:hover {
@@ -153,16 +169,23 @@ import { RouterLink } from 'vue-router'
   color: var(--text-secondary);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
   cursor: pointer;
 }
 .cta-ghost:hover {
   color: var(--text-primary);
   border-color: var(--border-strong);
-  background: rgba(255,255,255,0.04);
+  background: rgba(255, 255, 255, 0.04);
 }
 @media (max-width: 768px) {
-  .hero-title { font-size: var(--text-4xl); }
-  .hero-sub { font-size: var(--text-base); }
+  .hero-title {
+    font-size: var(--text-4xl);
+  }
+  .hero-sub {
+    font-size: var(--text-base);
+  }
 }
 </style>

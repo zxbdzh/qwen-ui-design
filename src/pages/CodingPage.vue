@@ -17,11 +17,11 @@
       </div>
       <div class="ide-toolbar">
         <button class="toolbar-btn" title="运行">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
         </button>
         <span class="toolbar-lang">Python</span>
         <span class="ai-badge">
-          <span class="ai-dot"></span> AI 就绪
+          <span class="ai-dot" /> AI 就绪
         </span>
       </div>
     </header>
@@ -34,7 +34,7 @@
         </div>
         <div class="tree-section">
           <div class="tree-project">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/></svg>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z" /><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z" /></svg>
             QWEN-PROJECT
           </div>
           <div
@@ -57,6 +57,7 @@
           <span v-for="n in codeLines.length" :key="n" class="line-num">{{ n }}</span>
         </div>
         <div class="editor-content">
+          <!-- eslint-disable-next-line vue/no-v-html -->
           <pre class="editor-code"><code v-html="highlightedCode" /></pre>
           <!-- AI 内联建议 -->
           <div class="ai-inline-suggestion">
@@ -72,11 +73,11 @@
         <div class="ai-panel-header">
           <span class="ai-panel-title">千问 AI 助手</span>
           <span class="ai-status">
-            <span class="ai-dot pulse"></span> 在线
+            <span class="ai-dot pulse" /> 在线
           </span>
         </div>
 
-        <div class="ai-messages" ref="messagesRef">
+        <div ref="messagesRef" class="ai-messages">
           <div v-for="msg in messages" :key="msg.id" class="ai-message" :class="msg.role">
             <div class="msg-avatar">{{ msg.role === 'user' ? '你' : 'Q' }}</div>
             <div class="msg-body">
@@ -87,7 +88,7 @@
           <div v-if="isTyping" class="ai-message assistant">
             <div class="msg-avatar">Q</div>
             <div class="msg-body typing">
-              <span></span><span></span><span></span>
+              <span /><span /><span />
             </div>
           </div>
         </div>
@@ -106,8 +107,8 @@
             rows="3"
             @keydown.enter.ctrl="sendMessage"
           />
-          <button class="ai-send-btn" @click="sendMessage" :disabled="!inputText.trim()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+          <button class="ai-send-btn" :disabled="!inputText.trim()" @click="sendMessage">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" /></svg>
           </button>
         </div>
       </aside>

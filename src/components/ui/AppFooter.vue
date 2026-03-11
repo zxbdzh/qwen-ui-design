@@ -4,7 +4,7 @@
       <!-- Brand -->
       <div class="footer-brand">
         <span class="logo-qwen">千问</span><span class="logo-ai">大模型</span>
-        <p class="footer-tagline">AI 时代的操作系统<br>助力千行百业的 AI 应用创新实现</p>
+        <p class="footer-tagline">AI 时代的操作系统<br />助力千行百业的 AI 应用创新实现</p>
       </div>
 
       <!-- Links -->

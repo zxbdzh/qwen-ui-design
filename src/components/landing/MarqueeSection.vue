@@ -4,14 +4,14 @@
     
     <!-- 核心：给视口加cursor，确保鼠标事件能触发 -->
     <div 
-      class="marquee-viewport" 
-      ref="viewportRef"
+      ref="viewportRef" 
+      class="marquee-viewport"
+      style="cursor: pointer;"
       @mouseenter="isPaused = true"
       @mouseleave="isPaused = false"
-      style="cursor: pointer;"
     >
-      <div class="marquee-track" ref="trackRef">
-        <div class="marquee-content" ref="contentRef">
+      <div ref="trackRef" class="marquee-track">
+        <div ref="contentRef" class="marquee-content">
           <span v-for="(item, index) in industryList" :key="`first-${index}`" class="marquee-tag">
             {{ item }}
           </span>
