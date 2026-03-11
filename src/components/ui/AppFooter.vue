@@ -4,7 +4,7 @@
       <!-- Brand -->
       <div class="footer-brand">
         <RouterLink to="/" class="footer-logo" aria-label="千问大模型 首页">
-          <img src="/src/assets/photo/qwen-logo.png" alt="千问大模型" class="logo-img" />
+          <img src="/src/assets/photo/logo.png" alt="千问大模型" class="logo-img" />
         </RouterLink>
         <p class="footer-tagline">
           AI 时代的操作系统
