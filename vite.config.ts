@@ -1,12 +1,12 @@
-import { defineConfig } from 'vite'
-import vue from '@vitejs/plugin-vue'
-import { resolve } from 'path'
+import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue";
+import { resolve } from "path";
 
 export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: {
-      '@': resolve(__dirname, 'src'),
+      "@": resolve(__dirname, "src"),
     },
   },
   css: {
@@ -14,11 +14,11 @@ export default defineConfig({
   },
   server: {
     port: 5173,
-    open: true,
+    open: false,
   },
   build: {
-    target: 'es2020',
-    outDir: 'dist',
-    assetsDir: 'assets',
+    target: "es2020",
+    outDir: "dist",
+    assetsDir: "assets",
   },
-})
+});
