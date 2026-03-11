@@ -1,7 +1,7 @@
 <template>
   <section class="bento-section">
     <div class="container">
-      <div class="section-header">
+      <div class="section-header" ref="headerRef">
         <span class="section-tag">核心能力</span>
         <h2 class="section-title">
           一个模型，
@@ -11,7 +11,11 @@
 
       <div class="bento-grid">
         <!-- 大卡 1：AI Coding -->
-        <RouterLink to="/coding" class="bento-card bento-large" style="animation-delay: 0ms">
+        <RouterLink
+          to="/coding"
+          class="bento-card bento-large reveal-item"
+          :style="{ '--delay': '0ms' }"
+        >
           <div class="card-content">
             <span class="card-tag">AI编程</span>
             <h3 class="card-title">
@@ -37,9 +41,7 @@
             </span>
           </div>
           <div class="card-visual code-preview" aria-hidden="true">
-            <pre
-              class="code-block"
-            ><code><span class="tok-keyword">def</span> <span class="tok-fn">generate_report</span>(data):
+            <pre class="code-block"><code><span class="tok-keyword">def</span> <span class="tok-fn">generate_report</span>(data):
   <span class="tok-comment"># AI 自动生成</span>
   result = <span class="tok-string">""</span>
   <span class="tok-keyword">for</span> item <span class="tok-keyword">in</span> data:
@@ -55,8 +57,8 @@
         <!-- 大卡 2：Workflow -->
         <RouterLink
           to="/workflow"
-          class="bento-card bento-large bento-dark"
-          style="animation-delay: 60ms"
+          class="bento-card bento-large bento-dark reveal-item"
+          :style="{ '--delay': '100ms' }"
         >
           <div class="card-content">
             <span class="card-tag card-tag-green">Workflow</span>
@@ -92,7 +94,11 @@
         </RouterLink>
 
         <!-- 中卡：对话 -->
-        <RouterLink to="/chat" class="bento-card bento-medium" style="animation-delay: 120ms">
+        <RouterLink
+          to="/chat"
+          class="bento-card bento-medium reveal-item"
+          :style="{ '--delay': '200ms' }"
+        >
           <div class="card-content">
             <span class="card-tag">千问对话</span>
             <h3 class="card-title">
@@ -104,11 +110,12 @@
           <div class="card-visual chat-preview" aria-hidden="true">
             <div class="chat-msg user">帮我分析这段代码</div>
             <div class="chat-msg ai">
-              <!-- 左→右三个点，依次跳动 -->
-              <span :ref="collectDot" class="typing-dot" />
-              <span :ref="collectDot" class="typing-dot" />
-              <span :ref="collectDot" class="typing-dot" />
-              这是一个递归函数...
+              <span v-if="showTypingDots" class="typing-dots">
+                <span class="typing-dot" />
+                <span class="typing-dot" />
+                <span class="typing-dot" />
+              </span>
+              <span v-if="streamedText" class="streamed-text">{{ streamedText }}</span>
             </div>
           </div>
         </RouterLink>
@@ -116,8 +123,8 @@
         <!-- 中卡：万相 -->
         <RouterLink
           to="/vision"
-          class="bento-card bento-medium bento-vision"
-          style="animation-delay: 180ms"
+          class="bento-card bento-medium bento-vision reveal-item"
+          :style="{ '--delay': '300ms' }"
         >
           <div class="card-content">
             <span class="card-tag card-tag-warm">万相图像</span>
@@ -140,38 +147,33 @@
           </div>
         </RouterLink>
 
-        <!-- 小卡：数据 1 -->
-        <div class="bento-card bento-small" style="animation-delay: 240ms">
+        <!-- 小卡：数据 1-6 -->
+        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '400ms' }">
           <span class="stat-num text-gradient-blue">100万+</span>
           <span class="stat-label">企业客户</span>
         </div>
 
-        <!-- 小卡：数据 2 -->
-        <div class="bento-card bento-small" style="animation-delay: 300ms">
+        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '450ms' }">
           <span class="stat-num text-gradient-warm">400+</span>
           <span class="stat-label">开源模型</span>
         </div>
 
-        <!-- 小卡：数据 3 -->
-        <div class="bento-card bento-small" style="animation-delay: 360ms">
+        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '500ms' }">
           <span class="stat-num text-gradient-blue">#1</span>
           <span class="stat-label">全球开源榜首</span>
         </div>
 
-        <!-- 小卡：数据 4 -->
-        <div class="bento-card bento-small" style="animation-delay: 420ms">
+        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '550ms' }">
           <span class="stat-num text-gradient-warm">20万+</span>
           <span class="stat-label">衍生模型</span>
         </div>
 
-        <!-- 小卡：数据 5 -->
-        <div class="bento-card bento-small" style="animation-delay: 480ms">
+        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '600ms' }">
           <span class="stat-num text-gradient-warm">99%</span>
           <span class="stat-label">用户满意度</span>
         </div>
 
-        <!-- 小卡：数据 6 -->
-        <div class="bento-card bento-small" style="animation-delay: 540ms">
+        <div class="bento-card bento-small reveal-item" :style="{ '--delay': '650ms' }">
           <span class="stat-num text-gradient-blue">7×24h</span>
           <span class="stat-label">全天候服务</span>
         </div>
@@ -181,87 +183,85 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, onBeforeUpdate } from 'vue'
+import { ref, onMounted, onUnmounted } from 'vue'
 import { RouterLink } from 'vue-router'
 
-// 🌟 速度控制：数字越大，动画越慢（单位：毫秒）
-// 2000 = 2秒循环一次，3000=3秒（更慢），1000=1秒（更快）
-const ANIMATION_DURATION = 1000
+// 滚动触发动画
+const headerRef = ref<HTMLElement | null>(null)
+let headerObserver: IntersectionObserver | null = null
+let cardObserver: IntersectionObserver | null = null
 
-// 存储3个打字点的DOM元素（左→右顺序）
-const dotRefs = ref<HTMLSpanElement[]>([])
+// 流式输出状态
+const showTypingDots = ref(false)
+const streamedText = ref('')
+const fullText = '这是一个递归函数，用于遍历数据结构...'
 
-// 收集3个点的DOM，保证顺序是 左→中→右
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const collectDot = (el: any) => {
-  if (el) dotRefs.value.push(el)
+// 流式输出控制
+let streamTimeout: number | null = null
+let charIndex = 0
+
+const startStreaming = () => {
+  // 先显示打字点
+  showTypingDots.value = true
+
+  // 1.5秒后开始流式输出
+  setTimeout(() => {
+    showTypingDots.value = false
+    streamNextChar()
+  }, 1500)
 }
 
-// 组件更新前清空，避免重复收集
-onBeforeUpdate(() => {
-  dotRefs.value = []
-})
-
-let animationId: number | null = null
-
-// 🌟 修复：左→右依次跳动的核心动画逻辑
-const runAnimation = () => {
-  // 没拿到3个点就继续等
-  if (dotRefs.value.length !== 3) {
-    animationId = requestAnimationFrame(runAnimation)
-    return
+const streamNextChar = () => {
+  if (charIndex < fullText.length) {
+    streamedText.value += fullText[charIndex]
+    charIndex++
+    streamTimeout = setTimeout(streamNextChar, 50 + Math.random() * 30)
   }
-
-  const now = Date.now()
-  // 每个点的延迟时间：左点0延迟，中点延迟1/3周期，右点延迟2/3周期
-  const delayPerDot = ANIMATION_DURATION / 3
-
-  // 逐个控制3个点（左→中→右）
-  dotRefs.value.forEach((dot, index) => {
-    // 核心：越靠右的点，延迟越久，实现左到右依次跳
-    const dotDelay = index * delayPerDot
-    // 计算当前点的相对时间，处理负数（延迟未到的情况）
-    let relativeTime = (now - dotDelay) % ANIMATION_DURATION
-    if (relativeTime < 0) relativeTime += ANIMATION_DURATION
-    const dotProgress = relativeTime / ANIMATION_DURATION
-
-    // 计算透明度和上下位移
-    let opacity = 0.2
-    let translateY = 0
-
-    // 0~30% 时间：从暗到亮，向上弹起
-    if (dotProgress < 0.3) {
-      const t = dotProgress / 0.3
-      opacity = 0.2 + 0.8 * t
-      translateY = -4 * t
-    }
-    // 30%~60% 时间：从亮到暗，落回原位
-    else if (dotProgress < 0.6) {
-      const t = (dotProgress - 0.3) / 0.3
-      opacity = 1 - 0.8 * t
-      translateY = -4 * (1 - t)
-    }
-    // 60%~100% 时间：保持暗的静止状态
-
-    // 应用样式到DOM
-    dot.style.opacity = opacity.toString()
-    dot.style.transform = `translateY(${translateY}px)`
-  })
-
-  // 持续循环动画
-  animationId = requestAnimationFrame(runAnimation)
 }
 
-// 挂载后启动动画
 onMounted(() => {
-  runAnimation()
+  // 标题入场动画
+  if (headerRef.value) {
+    headerObserver = new IntersectionObserver(
+      entries => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('revealed')
+          }
+        })
+      },
+      { threshold: 0.2 }
+    )
+    headerObserver.observe(headerRef.value)
+  }
+
+  // 卡片入场动画
+  const cards = document.querySelectorAll('.reveal-item')
+  cardObserver = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed')
+
+          // 检测到对话卡片进入视口，启动流式输出
+          if (entry.target.classList.contains('bento-medium')) {
+            const tag = entry.target.querySelector('.card-tag')
+            if (tag?.textContent === '千问对话' && !showTypingDots.value && !streamedText.value) {
+              startStreaming()
+            }
+          }
+        }
+      })
+    },
+    { threshold: 0.3 }
+  )
+  cards.forEach(card => cardObserver?.observe(card))
 })
 
-// 组件销毁时清除动画，避免内存泄漏
 onUnmounted(() => {
-  if (animationId) {
-    cancelAnimationFrame(animationId)
-  }
+  headerObserver?.disconnect()
+  cardObserver?.disconnect()
+  if (streamTimeout) clearTimeout(streamTimeout)
 })
 </script>
 
@@ -269,6 +269,8 @@ onUnmounted(() => {
 .bento-section {
   padding: var(--space-24) 0;
 }
+
+/* 标题入场动画 */
 .section-header {
   text-align: center;
   margin-bottom: var(--space-12);
@@ -276,7 +278,18 @@ onUnmounted(() => {
   flex-direction: column;
   align-items: center;
   gap: var(--space-3);
+  opacity: 0;
+  transform: translateY(30px);
+  transition:
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  animation-duration: 0.5s !important;
 }
+.section-header.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 .section-tag {
   display: inline-block;
   padding: 3px 12px;
@@ -295,6 +308,21 @@ onUnmounted(() => {
   font-weight: var(--weight-bold);
   letter-spacing: -0.02em;
 }
+
+/* 卡片入场动画 - 苹果风格 */
+.reveal-item {
+  opacity: 0;
+  transform: translateY(40px) scale(0.96);
+  transition:
+    opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--delay),
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--delay);
+  animation-duration: 0.5s !important;
+}
+.reveal-item.revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -314,7 +342,6 @@ onUnmounted(() => {
     border-color 0.2s,
     transform 0.2s,
     box-shadow 0.2s;
-  animation: fadeInUp 0.5s var(--ease-out) both;
 }
 .bento-card:hover {
   border-color: var(--border-default);
@@ -509,16 +536,58 @@ onUnmounted(() => {
   align-items: center;
   gap: 4px;
   flex-wrap: wrap;
+  min-height: 32px;
 }
 
-/* 打字点只保留基础样式，动画完全由JS控制 */
+/* 打字点动画 */
+.typing-dots {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .typing-dot {
   display: inline-block;
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  background: #60a5fa;
+  background: var(--text-muted);
   flex-shrink: 0;
+  animation: blink 1.2s infinite;
+  animation-duration: 0.5s !important;
+}
+.typing-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.typing-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes blink {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 流式输出文字 */
+.streamed-text {
+  animation: fadeIn 0.3s ease;
+  animation-duration: 0.5s !important;
+}
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .bento-vision {
@@ -550,6 +619,7 @@ onUnmounted(() => {
   font-size: var(--text-xs);
   color: var(--text-muted);
 }
+
 @media (max-width: 1024px) {
   .bento-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -573,18 +643,6 @@ onUnmounted(() => {
   }
   .bento-large {
     min-height: 220px;
-  }
-}
-
-/* 卡片入场动画保留 */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 </style>
