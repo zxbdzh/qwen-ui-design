@@ -59,6 +59,8 @@ const navItems: NavItem[] = [
   { path: '/workflow', label: '工作流' },
   { path: '/chat', label: '千问对话' },
   { path: '/vision', label: '万相图像' },
+  { path: '/price', label: '定价' },
+  { path: '/about', label: '关于' },
 ]
 
 function onScroll() {
