@@ -156,6 +156,18 @@
           <span class="stat-num text-gradient-warm">20万+</span>
           <span class="stat-label">衍生模型</span>
         </div>
+
+        <!-- 小卡：数据 5 -->
+        <div class="bento-card bento-small" style="animation-delay: 480ms">
+          <span class="stat-num text-gradient-warm">99%</span>
+          <span class="stat-label">用户满意度</span>
+        </div>
+
+        <!-- 小卡：数据 6 -->
+        <div class="bento-card bento-small" style="animation-delay: 540ms">
+          <span class="stat-num text-gradient-blue">7×24h</span>
+          <span class="stat-label">全天候服务</span>
+        </div>
       </div>
     </div>
   </section>

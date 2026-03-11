@@ -44,8 +44,8 @@
   /* ── 渐变 ── */
   --gradient-primary:    linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
   --gradient-cta:        linear-gradient(135deg, #F97316 0%, #FBBF24 100%);
-  --gradient-text-blue:  linear-gradient(90deg, #634ee9, #A78BFA);
-  --gradient-text-warm:  linear-gradient(90deg, #F97316, #FBBF24);
+  --gradient-text-blue:  linear-gradient(90deg, var(--color-primary), var(--color-primary-light));
+  --gradient-text-warm:  linear-gradient(90deg, var(--color-cta), #FB923C);
 
   /* ── 字体族 ── */
   --font-display: 'Space Grotesk', 'DM Sans', sans-serif;
