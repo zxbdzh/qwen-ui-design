@@ -2,14 +2,16 @@
   <div class="coding-page">
     <header class="ide-topbar">
       <div class="ide-tabs" role="tablist">
-        <button
+        <div
           v-for="tab in tabs"
           :key="tab.name"
           role="tab"
           class="ide-tab"
           :class="{ active: activeTab === tab.name }"
           :aria-selected="activeTab === tab.name"
+          tabindex="0"
           @click="activeTab = tab.name"
+          @keydown.enter="activeTab = tab.name"
         >
           <span class="tab-lang-dot" :class="tab.lang" />
           <span class="tab-name">{{ tab.name }}</span>
@@ -21,7 +23,7 @@
           >
             <X :size="10" />
           </button>
-        </button>
+        </div>
         <button class="tab-add" aria-label="新建文件" @click="addTab">
           <Plus :size="14" />
         </button>
