@@ -66,6 +66,7 @@ const navItems: NavItem[] = [
   { path: '/coding', label: 'AI 编程' },
   { path: '/workflow', label: '工作流' },
   { path: '/chat', label: '千问对话' },
+  { path: '/vision', label: '万相图像' },
   { path: '/showcase', label: '能力展示' },
   { path: '/industries', label: '千行百业' },
 ]
