@@ -51,7 +51,7 @@ const linkGroups: LinkGroup[] = [
   {
     title: '产品',
     links: [
-      { label: 'AI Coding 助手', path: '/coding' },
+      { label: 'AI 编程助手', path: '/coding' },
       { label: 'AI 工作流', path: '/workflow' },
       { label: '千问对话', path: '/chat' },
       { label: '万相图像', path: '/vision' },

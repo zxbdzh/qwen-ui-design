@@ -13,7 +13,7 @@
         <!-- 大卡 1：AI Coding -->
         <RouterLink to="/coding" class="bento-card bento-large" style="animation-delay: 0ms">
           <div class="card-content">
-            <span class="card-tag">AI Coding</span>
+            <span class="card-tag">AI编程</span>
             <h3 class="card-title">
               AI 驱动的
               <br />

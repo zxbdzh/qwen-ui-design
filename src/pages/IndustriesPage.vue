@@ -1,12 +1,10 @@
 <template>
-  <DefaultLayout><section class="coming-soon">
+  <section class="coming-soon">
     <h1 class="text-gradient">千行百业场景</h1>
     <p>Phase 6 开发中</p>
-  </section></DefaultLayout>
+  </section>
 </template>
-<script setup lang="ts">
-import DefaultLayout from "@/layouts/DefaultLayout.vue";
-</script>
+
 <style scoped>
 .coming-soon {
   min-height: 80vh;
