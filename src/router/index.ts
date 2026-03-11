@@ -50,10 +50,10 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '千行百业 — 千问' },
       },
       {
-        path: 'product',
-        name: 'Product',
-        component: () => import('@/pages/ProductPage.vue'),
-        meta: { title: '产品详情 — 千问' },
+        path: 'price',
+        name: 'Price',
+        component: () => import('@/pages/PricePage.vue'),
+        meta: { title: '产品定价 — 千问' },
       },
       {
         path: 'mobile',
