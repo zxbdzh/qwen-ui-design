@@ -44,7 +44,7 @@
   /* ── 渐变 ── */
   --gradient-primary:    linear-gradient(135deg, #2563EB 0%, #7C3AED 100%);
   --gradient-cta:        linear-gradient(135deg, #F97316 0%, #FBBF24 100%);
-  --gradient-text-blue:  linear-gradient(90deg, #60A5FA, #A78BFA);
+  --gradient-text-blue:  linear-gradient(90deg, #634ee9, #A78BFA);
   --gradient-text-warm:  linear-gradient(90deg, #F97316, #FBBF24);
 
   /* ── 字体族 ── */
