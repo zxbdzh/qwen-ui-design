@@ -64,7 +64,7 @@
         <!-- 欢迎卡片 -->
         <div v-if="messages.length === 0" class="welcome-section">
           <div class="welcome-avatar">
-            <Brain :size="32" />
+            <img src="@/assets/photo/qwen-logo.png" alt="Qwen" class="avatar-logo" />
           </div>
           <h2 class="welcome-title">你好，我是千问 AI 助手</h2>
           <p class="welcome-desc">
@@ -92,7 +92,7 @@
             :class="msg.role"
           >
             <div class="message-avatar" :class="msg.role">
-              <Brain v-if="msg.role === 'assistant'" :size="18" />
+              <img v-if="msg.role === 'assistant'" src="@/assets/photo/qwen-logo.png" alt="Qwen" class="avatar-logo" />
               <User v-else :size="18" />
             </div>
             <div class="message-content">
@@ -101,9 +101,10 @@
                 <span class="message-time">{{ msg.time }}</span>
               </div>
               <!-- AI 消息内容渲染 -->
-              <div v-if="msg.role === 'assistant'" class="message-body">
+              <div v-if="msg.role === 'assistant'" class="message-body markdown-body">
                 <template v-for="(block, idx) in parseMessage(msg.content)" :key="idx">
-                  <div v-if="block.type === 'text'" class="text-block">{{ block.content }}</div>
+                  <!-- eslint-disable-next-line vue/no-v-html -->
+                  <div v-if="block.type === 'text'" class="text-block" v-html="block.content" />
                   <div v-else-if="block.type === 'code'" class="code-block">
                     <div class="code-header">
                       <span class="code-lang">{{ block.lang }}</span>
@@ -126,7 +127,7 @@
           <!-- 打字指示器 -->
           <div v-if="isTyping" class="message assistant">
             <div class="message-avatar assistant">
-              <Brain :size="18" />
+              <img src="@/assets/photo/qwen-logo.png" alt="Qwen" class="avatar-logo" />
             </div>
             <div class="message-content">
               <div class="typing-indicator">
@@ -169,12 +170,12 @@
 
 <script setup lang="ts">
 import { ref, computed, nextTick, onMounted } from 'vue'
+import { marked } from 'marked'
 import {
   MessageSquare,
   Plus,
   Trash2,
   Download,
-  Brain,
   User,
   Send,
   Copy,
@@ -212,11 +213,46 @@ const modelLabels: Record<string, string> = {
   'qwen-coder': 'Qwen-Coder',
 }
 
-// 对话历史
+// 对话历史（预设数据）
 const chatHistory = ref<Chat[]>([
-  { id: '1', title: 'Vue 3 组合式 API 详解', time: '今天 14:30', messages: [] },
-  { id: '2', title: 'Python 数据分析入门', time: '昨天', messages: [] },
-  { id: '3', title: '如何优化 React 性能', time: '3天前', messages: [] },
+  {
+    id: '1',
+    title: 'Vue 3 组合式 API 详解',
+    time: '今天 14:30',
+    messages: [
+      { id: 1, role: 'user' as const, content: '请解释一下 Vue 3 的组合式 API', time: '14:20' },
+      { id: 2, role: 'assistant' as const, content: 'Vue 3 组合式 API 是一种新的组件逻辑组织方式。它使用 `setup()` 函数，让相关逻辑集中在一起，便于复用和维护。\n\n核心概念包括：\n1. **ref** - 创建响应式引用\n2. **reactive** - 创建响应式对象\n3. **computed** - 计算属性\n4. **watch** - 侦听器', time: '14:21' },
+      { id: 3, role: 'user' as const, content: 'ref 和 reactive 有什么区别？', time: '14:25' },
+      { id: 4, role: 'assistant' as const, content: '主要区别：\n\n- **ref** 用于基本类型，访问时需要 `.value`\n- **reactive** 用于对象，直接访问属性\n\n```javascript\nconst count = ref(0)\nconsole.log(count.value)\n\nconst state = reactive({ name: \'Qwen\' })\nconsole.log(state.name)\n```', time: '14:26' },
+    ],
+  },
+  {
+    id: '2',
+    title: 'Python 数据分析入门',
+    time: '昨天',
+    messages: [
+      { id: 1, role: 'user' as const, content: '如何用 Python 读取 CSV 文件？', time: '10:15' },
+      { id: 2, role: 'assistant' as const, content: '推荐使用 pandas 库：\n\n```python\nimport pandas as pd\n\n# 读取 CSV\ndf = pd.read_csv(\'data.csv\')\n\n# 查看前5行\nprint(df.head())\n```\n\npandas 提供了强大的数据处理能力。', time: '10:16' },
+    ],
+  },
+  {
+    id: '3',
+    title: '如何优化 React 性能',
+    time: '3天前',
+    messages: [
+      { id: 1, role: 'user' as const, content: 'React 应用性能优化的方法有哪些？', time: '09:30' },
+      { id: 2, role: 'assistant' as const, content: 'React 性能优化的常见方法：\n\n1. **React.memo** - 避免不必要的重渲染\n2. **useMemo / useCallback** - 缓存计算结果和函数\n3. **代码分割** - 使用 React.lazy 和 Suspense\n4. **虚拟列表** - 处理大量数据\n5. **避免内联函数** - 减少子组件重渲染', time: '09:31' },
+    ],
+  },
+  {
+    id: '4',
+    title: '机器学习基础概念',
+    time: '上周',
+    messages: [
+      { id: 1, role: 'user' as const, content: '什么是监督学习和无监督学习？', time: '15:00' },
+      { id: 2, role: 'assistant' as const, content: '**监督学习**：使用带标签的数据训练模型，如分类和回归任务。\n\n**无监督学习**：使用无标签数据，让模型自行发现模式，如聚类和降维。\n\n常见算法：\n- 监督：线性回归、决策树、神经网络\n- 无监督：K-means、PCA', time: '15:01' },
+    ],
+  },
 ])
 const currentChatId = ref('1')
 
@@ -245,6 +281,12 @@ const getTime = () => {
   return new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
 }
 
+// 配置 marked
+marked.setOptions({
+  breaks: true,
+  gfm: true,
+})
+
 // 解析消息内容（识别代码块）
 const parseMessage = (content: string): MessageBlock[] => {
   const blocks: MessageBlock[] = []
@@ -257,7 +299,7 @@ const parseMessage = (content: string): MessageBlock[] => {
     if (match.index > lastIndex) {
       const text = content.slice(lastIndex, match.index).trim()
       if (text) {
-        blocks.push({ type: 'text', content: text })
+        blocks.push({ type: 'text', content: marked.parse(text) as string })
       }
     }
     // 添加代码块
@@ -273,11 +315,11 @@ const parseMessage = (content: string): MessageBlock[] => {
   if (lastIndex < content.length) {
     const text = content.slice(lastIndex).trim()
     if (text) {
-      blocks.push({ type: 'text', content: text })
+      blocks.push({ type: 'text', content: marked.parse(text) as string })
     }
   }
 
-  return blocks.length > 0 ? blocks : [{ type: 'text', content }]
+  return blocks.length > 0 ? blocks : [{ type: 'text', content: '' }]
 }
 
 // 发送消息
@@ -628,10 +670,14 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--gradient-primary);
   border-radius: var(--radius-lg);
-  color: white;
   margin-bottom: var(--space-4);
+}
+
+.avatar-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .welcome-title {
@@ -709,8 +755,13 @@ onMounted(() => {
 }
 
 .message-avatar.assistant {
-  background: var(--gradient-primary);
-  color: white;
+  padding: 4px;
+}
+
+.message-avatar .avatar-logo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .message-content {
@@ -747,18 +798,67 @@ onMounted(() => {
 }
 
 .message.user .message-body {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   padding: 12px 16px;
   background: rgba(37, 99, 235, 0.1);
   border-radius: var(--radius-lg);
   color: var(--text-primary);
+  min-height: 44px;
 }
 
 /* 代码块样式 */
 .text-block {
-  white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* Markdown 样式 */
+.markdown-body :deep(p) {
+  margin: 0 0 12px;
+}
+
+.markdown-body :deep(p:last-child) {
+  margin-bottom: 0;
+}
+
+.markdown-body :deep(strong) {
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.markdown-body :deep(em) {
+  font-style: italic;
+}
+
+.markdown-body :deep(ul),
+.markdown-body :deep(ol) {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.markdown-body :deep(li) {
+  margin: 4px 0;
+}
+
+.markdown-body :deep(code:not(pre code)) {
+  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+.markdown-body :deep(h1),
+.markdown-body :deep(h2),
+.markdown-body :deep(h3) {
+  margin: 16px 0 8px;
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.markdown-body :deep(h1) { font-size: 1.4em; }
+.markdown-body :deep(h2) { font-size: 1.2em; }
+.markdown-body :deep(h3) { font-size: 1.1em; }
 
 .code-block {
   margin: 12px 0;
@@ -827,6 +927,7 @@ onMounted(() => {
   background: var(--text-muted);
   border-radius: 50%;
   animation: typingBounce 1.4s infinite ease-in-out;
+  animation-duration: 0.5s !important;
 }
 
 .typing-dot:nth-child(1) { animation-delay: 0s; }
@@ -849,7 +950,7 @@ onMounted(() => {
   max-width: 800px;
   margin: 0 auto;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 12px;
   padding: 12px 16px;
   background: var(--bg-surface);
@@ -870,8 +971,10 @@ onMounted(() => {
   background: transparent;
   border: none;
   outline: none;
-  line-height: var(--leading-normal);
+  line-height: 1.5;
   max-height: 200px;
+  vertical-align: middle;
+  display: inline-block;
 }
 
 .chat-input::placeholder {
