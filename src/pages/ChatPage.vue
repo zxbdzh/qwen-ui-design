@@ -203,7 +203,6 @@ import {
   Sparkles,
   FileText,
   Lightbulb,
-  Menu,
   X,
   Clock,
 } from 'lucide-vue-next'
@@ -476,11 +475,11 @@ const startDrag = (e: MouseEvent | TouchEvent) => {
     const deltaX = moveClientX - dragStart.x - historyBtnPos.value.x
     const deltaY = moveClientY - dragStart.y - historyBtnPos.value.y
     dragDistance = Math.sqrt(deltaX * deltaX + deltaY * deltaY)
-    
+
     // 限制在视口范围内（clientY 已经是相对于视口的）
     const newX = moveClientX - dragStart.x
     const newY = moveClientY - dragStart.y
-    
+
     historyBtnPos.value.x = Math.max(0, Math.min(window.innerWidth - 56, newX))
     historyBtnPos.value.y = Math.max(60, Math.min(window.innerHeight - 56, newY))
   }

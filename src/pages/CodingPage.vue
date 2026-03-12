@@ -340,7 +340,9 @@ import {
   Code2,
   MessageCircle,
 } from 'lucide-vue-next'
-import qwenLogo from '@/assets/photo/qwen-logo.png'
+import qwenLogoUrl from '@/assets/photo/qwen-logo.png'
+
+const qwenLogo = qwenLogoUrl
 
 interface Tab {
   name: string

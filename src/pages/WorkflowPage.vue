@@ -173,7 +173,7 @@
             </div>
             <div class="property-group">
               <label>节点类型</label>
-              <span class="property-type">{{ getNodeTypeLabel(selectedNode.type) }}</span>
+              <span class="property-type">{{ getNodeTypeLabel(selectedNode.type || '') }}</span>
             </div>
 
             <!-- LLM 节点配置 -->
@@ -339,8 +339,6 @@ import {
   type Node,
   type Edge,
   type Connection,
-  type NodeMouseEvent,
-  type EdgeMouseEvent,
 } from '@vue-flow/core'
 import { Background } from '@vue-flow/background'
 import '@vue-flow/core/dist/style.css'
@@ -379,7 +377,7 @@ const nodeTypes = [
 ]
 
 // Vue Flow 实例
-const { project, fitView: doFitView, zoomTo, getViewport, addNodes } = useVueFlow()
+const { project, fitView: doFitView, zoomTo, getViewport } = useVueFlow()
 const viewport = getViewport()
 
 // 画布引用
@@ -417,7 +415,8 @@ const contextMenu = ref({
 
 // 暂停控制
 let isPaused = false
-let currentExecution: Promise<void> | null = null
+let _longPressTimer: ReturnType<typeof setTimeout> | null = null
+let _currentExecution: Promise<void> | null = null
 
 // 拖拽状态
 let draggedType = ''
@@ -598,7 +597,6 @@ const closeContextMenu = () => {
 }
 
 // 长按检测（移动端）
-let longPressTimer: ReturnType<typeof setTimeout> | null = null
 const detectLongPress = (event: globalThis.TouchEvent) => {
   const target = event.target as HTMLElement
 
@@ -611,7 +609,7 @@ const detectLongPress = (event: globalThis.TouchEvent) => {
   const edgeEl = target.closest('.vue-flow__edge')
 
   if (nodeEl || edgeEl) {
-    longPressTimer = setTimeout(() => {
+    _longPressTimer = setTimeout(() => {
       const touch = event.touches[0]
       if (touch && nodeEl) {
         const nodeId = nodeEl.getAttribute('data-id') || ''
@@ -803,7 +801,7 @@ const runWorkflow = async () => {
         resolve()
       }, 800)
 
-      currentExecution = new Promise<void>(r => {
+      _currentExecution = new Promise<void>(r => {
         const checkPause = setInterval(() => {
           if (isPaused) {
             clearTimeout(timeout)

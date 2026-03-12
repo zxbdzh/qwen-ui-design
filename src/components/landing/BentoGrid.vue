@@ -178,7 +178,7 @@ const streamedText = ref('')
 const fullText = '这是一个递归函数，用于遍历数据结构...'
 
 // 流式输出控制
-let streamTimeout: number | null = null
+let streamTimeout: ReturnType<typeof setTimeout> | null = null
 let charIndex = 0
 
 // 统计数据

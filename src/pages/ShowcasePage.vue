@@ -287,7 +287,7 @@ function animateStats(tabId: string) {
   const stats = statsData[tabId as keyof typeof statsData]
   if (!stats) return
 
-  stats.forEach((stat, index) => {
+  stats.forEach(stat => {
     if (stat.animated) return
     stat.animated = true
 
