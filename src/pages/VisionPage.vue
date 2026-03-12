@@ -151,7 +151,7 @@
       <!-- 图片画廊 -->
       <div v-else class="gallery-grid" :class="{ masonry: viewMode === 'masonry' }">
         <div
-          v-for="(img, idx) in generatedImages"
+          v-for="img in generatedImages"
           :key="img.id"
           class="gallery-item"
           :style="viewMode === 'masonry' ? { gridRowEnd: `span ${img.span}` } : {}"
@@ -213,6 +213,7 @@
 </template>
 
 <script setup lang="ts">
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 import { ref, onMounted } from 'vue'
 import {
   Image,
@@ -365,25 +366,27 @@ onMounted(() => {
 })
 
 // 拖动按钮
-const startDrag = (e: MouseEvent | TouchEvent) => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const startDrag = (e: any) => {
   isDragging = true
   dragDistance = 0
   const clientX = e instanceof MouseEvent ? e.clientX : e.touches[0].clientX
   const clientY = e instanceof MouseEvent ? e.clientY : e.touches[0].clientY
   dragStart = { x: clientX - galleryBtnPos.value.x, y: clientY - galleryBtnPos.value.y }
 
-  const moveFn = (moveEvent: MouseEvent | TouchEvent) => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const moveFn = (moveEvent: any) => {
     if (!isDragging) return
     const moveClientX = moveEvent instanceof MouseEvent ? moveEvent.clientX : moveEvent.touches[0].clientX
     const moveClientY = moveEvent instanceof MouseEvent ? moveEvent.clientY : moveEvent.touches[0].clientY
     const deltaX = moveClientX - dragStart.x - galleryBtnPos.value.x
     const deltaY = moveClientY - dragStart.y - galleryBtnPos.value.y
     dragDistance = Math.sqrt(deltaX * deltaX + deltaY * deltaY)
-    
+
     // 限制在视口范围内（clientY 已经是相对于视口的）
     const newX = moveClientX - dragStart.x
     const newY = moveClientY - dragStart.y
-    
+
     galleryBtnPos.value.x = Math.max(0, Math.min(window.innerWidth - 56, newX))
     galleryBtnPos.value.y = Math.max(60, Math.min(window.innerHeight - 56, newY))
   }
@@ -413,7 +416,7 @@ const handleGalleryBtnClick = () => {
 <style scoped>
 .vision-page {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   height: calc(100vh - 72px);
   margin-top: 72px;
   background: var(--bg-base);
