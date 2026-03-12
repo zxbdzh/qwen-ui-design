@@ -1,12 +1,32 @@
 <template>
   <div class="chat-page">
+    <!-- 移动端历史按钮（可拖动） -->
+    <button
+      v-if="isMobile && !showHistory"
+      class="mobile-history-btn"
+      :style="{ left: historyBtnPos.x + 'px', top: historyBtnPos.y + 'px' }"
+      @click="handleHistoryBtnClick"
+      @mousedown="startDrag"
+      @touchstart="startDrag"
+    >
+      <Clock :size="20" />
+    </button>
+
+    <!-- 移动端遮罩 -->
+    <Transition name="fade">
+      <div v-if="isMobile && showHistory" class="mobile-overlay" @click="showHistory = false" />
+    </Transition>
+
     <!-- 左侧历史面板 -->
-    <aside class="history-panel">
+    <aside class="history-panel" :class="{ 'mobile-open': isMobile && showHistory }">
       <div class="panel-header">
         <MessageSquare :size="16" />
         <span>对话历史</span>
         <button class="new-chat-btn" title="新建对话" @click="newChat">
           <Plus :size="14" />
+        </button>
+        <button v-if="isMobile" class="panel-close-btn" @click="showHistory = false">
+          <X :size="14" />
         </button>
       </div>
       <div class="history-list">
@@ -183,6 +203,9 @@ import {
   Sparkles,
   FileText,
   Lightbulb,
+  Menu,
+  X,
+  Clock,
 } from 'lucide-vue-next'
 
 interface Message {
@@ -212,6 +235,14 @@ const modelLabels: Record<string, string> = {
   'qwen-plus': 'Qwen-Plus',
   'qwen-coder': 'Qwen-Coder',
 }
+
+// 移动端状态
+const isMobile = ref(false)
+const showHistory = ref(false)
+const historyBtnPos = ref({ x: 16, y: 80 })
+let isDragging = false
+let dragStart = { x: 0, y: 0 }
+let dragDistance = 0
 
 // 对话历史（预设数据）
 const chatHistory = ref<Chat[]>([
@@ -423,7 +454,57 @@ const clearMessages = () => {
 
 onMounted(() => {
   scrollToBottom()
+  // 检测移动端
+  isMobile.value = window.innerWidth < 768
+  window.addEventListener('resize', () => {
+    isMobile.value = window.innerWidth < 768
+  })
 })
+
+// 拖动按钮
+const startDrag = (e: MouseEvent | TouchEvent) => {
+  isDragging = true
+  dragDistance = 0
+  const clientX = e instanceof MouseEvent ? e.clientX : e.touches[0].clientX
+  const clientY = e instanceof MouseEvent ? e.clientY : e.touches[0].clientY
+  dragStart = { x: clientX - historyBtnPos.value.x, y: clientY - historyBtnPos.value.y }
+
+  const moveFn = (moveEvent: MouseEvent | TouchEvent) => {
+    if (!isDragging) return
+    const moveClientX = moveEvent instanceof MouseEvent ? moveEvent.clientX : moveEvent.touches[0].clientX
+    const moveClientY = moveEvent instanceof MouseEvent ? moveEvent.clientY : moveEvent.touches[0].clientY
+    const deltaX = moveClientX - dragStart.x - historyBtnPos.value.x
+    const deltaY = moveClientY - dragStart.y - historyBtnPos.value.y
+    dragDistance = Math.sqrt(deltaX * deltaX + deltaY * deltaY)
+    
+    // 限制在视口范围内（clientY 已经是相对于视口的）
+    const newX = moveClientX - dragStart.x
+    const newY = moveClientY - dragStart.y
+    
+    historyBtnPos.value.x = Math.max(0, Math.min(window.innerWidth - 56, newX))
+    historyBtnPos.value.y = Math.max(60, Math.min(window.innerHeight - 56, newY))
+  }
+
+  const endFn = () => {
+    isDragging = false
+    document.removeEventListener('mousemove', moveFn)
+    document.removeEventListener('touchmove', moveFn)
+    document.removeEventListener('mouseup', endFn)
+    document.removeEventListener('touchend', endFn)
+  }
+
+  document.addEventListener('mousemove', moveFn)
+  document.addEventListener('touchmove', moveFn)
+  document.addEventListener('mouseup', endFn)
+  document.addEventListener('touchend', endFn)
+}
+
+// 处理按钮点击（拖动距离小于5px时才触发）
+const handleHistoryBtnClick = () => {
+  if (dragDistance < 5) {
+    showHistory.value = true
+  }
+}
 </script>
 
 <style scoped>
@@ -470,6 +551,25 @@ onMounted(() => {
 }
 
 .new-chat-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.panel-close-btn {
+  display: none;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.panel-close-btn:hover {
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.1);
 }
@@ -580,6 +680,13 @@ onMounted(() => {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   cursor: pointer;
+  direction: rtl;
+}
+
+.model-select option {
+  direction: ltr;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
 }
 
 /* 右侧对话区 */
@@ -1016,25 +1123,190 @@ onMounted(() => {
 
 /* 响应式 */
 @media (max-width: 768px) {
-  .history-panel {
-    display: none;
-  }
-
   .chat-page {
+    position: relative;
     height: calc(100vh - 60px);
     margin-top: 60px;
+  }
+
+  .mobile-history-btn {
+    position: fixed;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: rgba(10, 10, 10, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    cursor: grab;
+    backdrop-filter: blur(10px);
+    transition: all 0.15s;
+    touch-action: none;
+  }
+
+  .mobile-history-btn:active {
+    cursor: grabbing;
+    background: rgba(10, 10, 10, 0.8);
+    transform: scale(1.05);
+  }
+
+  .mobile-history-btn:hover {
+    color: var(--text-primary);
+    background: rgba(10, 10, 10, 0.8);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .mobile-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 140;
+  }
+
+  .history-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 280px;
+    height: 100vh;
+    z-index: 150;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .history-panel.mobile-open {
+    transform: translateX(0);
+  }
+
+  .panel-close-btn {
+    display: flex !important;
   }
 
   .chat-header {
     padding: 12px 16px;
   }
 
+  .chat-title {
+    font-size: var(--text-base);
+  }
+
+  .chat-model-badge {
+    font-size: 9px;
+    padding: 3px 8px;
+  }
+
   .messages-container {
     padding: 16px;
+  }
+
+  .messages-list {
+    max-width: 100%;
+  }
+
+  .message-body {
+    font-size: var(--text-xs);
+  }
+
+  .message.user .message-body {
+    padding: 10px 12px;
+    min-height: 40px;
+  }
+
+  .message-avatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .code-block {
+    margin: 8px 0;
+  }
+
+  .code-header {
+    padding: 6px 10px;
+  }
+
+  .code-lang {
+    font-size: 9px;
+  }
+
+  .copy-btn {
+    font-size: 9px;
+  }
+
+  .code-block pre {
+    padding: 10px;
+  }
+
+  .code-block code {
+    font-size: 11px;
   }
 
   .input-area {
     padding: 12px 16px 16px;
   }
+
+  .input-container {
+    padding: 10px 12px;
+  }
+
+  .chat-input {
+    font-size: var(--text-xs);
+  }
+
+  .send-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .input-hint {
+    font-size: 9px;
+  }
+
+  .quick-prompts {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .quick-prompt-btn {
+    width: 100%;
+    justify-content: flex-start;
+    font-size: 11px;
+  }
+
+  .welcome-section {
+    padding: 40px 16px;
+  }
+
+  .welcome-avatar {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 12px;
+  }
+
+  .welcome-title {
+    font-size: var(--text-lg);
+  }
+
+  .welcome-desc {
+    font-size: var(--text-xs);
+  }
+}
+
+/* 动画 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+  animation-duration: 0.5s !important;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>

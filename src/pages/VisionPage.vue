@@ -1,10 +1,30 @@
 <template>
   <div class="vision-page">
+    <!-- 移动端图片按钮（可拖动） -->
+    <button
+      v-if="isMobile && !showPanel"
+      class="mobile-gallery-btn"
+      :style="{ left: galleryBtnPos.x + 'px', top: galleryBtnPos.y + 'px' }"
+      @click="handleGalleryBtnClick"
+      @mousedown="startDrag"
+      @touchstart="startDrag"
+    >
+      <Image :size="20" />
+    </button>
+
+    <!-- 移动端遮罩 -->
+    <Transition name="fade">
+      <div v-if="isMobile && showPanel" class="mobile-overlay" @click="showPanel = false" />
+    </Transition>
+
     <!-- 左侧生成面板 -->
-    <aside class="generate-panel">
+    <aside class="generate-panel" :class="{ 'mobile-open': isMobile && showPanel }">
       <div class="panel-header">
         <Image :size="16" />
         <span>万相图像生成</span>
+        <button v-if="isMobile && showPanel" class="panel-close-btn" @click="showPanel = false">
+          <X :size="16" />
+        </button>
       </div>
 
       <!-- 提示词输入区 -->
@@ -19,12 +39,7 @@
         <div class="prompt-tips">
           <span class="tip-label">快捷标签：</span>
           <div class="tag-list">
-            <button
-              v-for="tag in quickTags"
-              :key="tag"
-              class="tag-btn"
-              @click="addTag(tag)"
-            >
+            <button v-for="tag in quickTags" :key="tag" class="tag-btn" @click="addTag(tag)">
               {{ tag }}
             </button>
           </div>
@@ -109,10 +124,18 @@
       <header class="gallery-header">
         <h1 class="gallery-title">生成结果</h1>
         <div class="gallery-actions">
-          <button class="action-btn" :class="{ active: viewMode === 'grid' }" @click="viewMode = 'grid'">
+          <button
+            class="action-btn"
+            :class="{ active: viewMode === 'grid' }"
+            @click="viewMode = 'grid'"
+          >
             <Grid3X3 :size="16" />
           </button>
-          <button class="action-btn" :class="{ active: viewMode === 'masonry' }" @click="viewMode = 'masonry'">
+          <button
+            class="action-btn"
+            :class="{ active: viewMode === 'masonry' }"
+            @click="viewMode = 'masonry'"
+          >
             <LayoutGrid :size="16" />
           </button>
         </div>
@@ -126,11 +149,7 @@
       </div>
 
       <!-- 图片画廊 -->
-      <div
-        v-else
-        class="gallery-grid"
-        :class="{ masonry: viewMode === 'masonry' }"
-      >
+      <div v-else class="gallery-grid" :class="{ masonry: viewMode === 'masonry' }">
         <div
           v-for="(img, idx) in generatedImages"
           :key="img.id"
@@ -194,7 +213,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import {
   Image,
   Sparkles,
@@ -221,6 +240,14 @@ interface GeneratedImage {
 const prompt = ref('')
 const quickTags = ['写实', '动漫', '风景', '人像', '科幻', '奇幻', '极简', '复古']
 
+// 移动端状态
+const isMobile = ref(false)
+const showPanel = ref(false)
+const galleryBtnPos = ref({ x: 16, y: 80 })
+let isDragging = false
+let dragStart = { x: 0, y: 0 }
+let dragDistance = 0
+
 // 参数
 const selectedSize = ref('1024x1024')
 const imageCount = ref(2)
@@ -237,9 +264,27 @@ const sizeOptions = [
 const isGenerating = ref(false)
 const generatedImages = ref<GeneratedImage[]>([])
 const historyImages = ref<GeneratedImage[]>([
-  { id: 'h1', url: 'https://picsum.photos/400/500?random=1', prompt: '森林中的小屋', size: '1024x1024', style: '写实' },
-  { id: 'h2', url: 'https://picsum.photos/400/300?random=2', prompt: '海边日落', size: '1920x1080', style: '写实' },
-  { id: 'h3', url: 'https://picsum.photos/400/600?random=3', prompt: '城市夜景', size: '1080x1920', style: '动漫' },
+  {
+    id: 'h1',
+    url: 'https://picsum.photos/400/500?random=1',
+    prompt: '森林中的小屋',
+    size: '1024x1024',
+    style: '写实',
+  },
+  {
+    id: 'h2',
+    url: 'https://picsum.photos/400/300?random=2',
+    prompt: '海边日落',
+    size: '1920x1080',
+    style: '写实',
+  },
+  {
+    id: 'h3',
+    url: 'https://picsum.photos/400/600?random=3',
+    prompt: '城市夜景',
+    size: '1080x1920',
+    style: '动漫',
+  },
 ])
 
 // 视图模式
@@ -310,11 +355,65 @@ const loadFromHistory = (img: GeneratedImage) => {
   prompt.value = img.prompt
   selectedSize.value = img.size
 }
+
+// 移动端检测
+onMounted(() => {
+  isMobile.value = window.innerWidth < 768
+  window.addEventListener('resize', () => {
+    isMobile.value = window.innerWidth < 768
+  })
+})
+
+// 拖动按钮
+const startDrag = (e: MouseEvent | TouchEvent) => {
+  isDragging = true
+  dragDistance = 0
+  const clientX = e instanceof MouseEvent ? e.clientX : e.touches[0].clientX
+  const clientY = e instanceof MouseEvent ? e.clientY : e.touches[0].clientY
+  dragStart = { x: clientX - galleryBtnPos.value.x, y: clientY - galleryBtnPos.value.y }
+
+  const moveFn = (moveEvent: MouseEvent | TouchEvent) => {
+    if (!isDragging) return
+    const moveClientX = moveEvent instanceof MouseEvent ? moveEvent.clientX : moveEvent.touches[0].clientX
+    const moveClientY = moveEvent instanceof MouseEvent ? moveEvent.clientY : moveEvent.touches[0].clientY
+    const deltaX = moveClientX - dragStart.x - galleryBtnPos.value.x
+    const deltaY = moveClientY - dragStart.y - galleryBtnPos.value.y
+    dragDistance = Math.sqrt(deltaX * deltaX + deltaY * deltaY)
+    
+    // 限制在视口范围内（clientY 已经是相对于视口的）
+    const newX = moveClientX - dragStart.x
+    const newY = moveClientY - dragStart.y
+    
+    galleryBtnPos.value.x = Math.max(0, Math.min(window.innerWidth - 56, newX))
+    galleryBtnPos.value.y = Math.max(60, Math.min(window.innerHeight - 56, newY))
+  }
+
+  const endFn = () => {
+    isDragging = false
+    document.removeEventListener('mousemove', moveFn)
+    document.removeEventListener('touchmove', moveFn)
+    document.removeEventListener('mouseup', endFn)
+    document.removeEventListener('touchend', endFn)
+  }
+
+  document.addEventListener('mousemove', moveFn)
+  document.addEventListener('touchmove', moveFn)
+  document.addEventListener('mouseup', endFn)
+  document.addEventListener('touchend', endFn)
+}
+
+// 处理按钮点击（拖动距离小于5px时才触发）
+const handleGalleryBtnClick = () => {
+  if (dragDistance < 5) {
+    showPanel.value = true
+  }
+}
 </script>
 
 <style scoped>
 .vision-page {
   display: flex;
+  flex-direction: column;
   height: calc(100vh - 72px);
   margin-top: 72px;
   background: var(--bg-base);
@@ -340,6 +439,26 @@ const loadFromHistory = (img: GeneratedImage) => {
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   color: var(--text-secondary);
+}
+
+.panel-close-btn {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.panel-close-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .prompt-section {
@@ -541,11 +660,16 @@ const loadFromHistory = (img: GeneratedImage) => {
 
 .spinning {
   animation: spin 1s linear infinite;
+  animation-duration: 0.5s !important;
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 /* 视频演示 */
@@ -586,6 +710,7 @@ const loadFromHistory = (img: GeneratedImage) => {
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
+  width: 100%;
 }
 
 .gallery-header {
@@ -659,7 +784,7 @@ const loadFromHistory = (img: GeneratedImage) => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   gap: 16px;
-  align-content: start;
+  grid-auto-rows: max-content;
 }
 
 .gallery-grid.masonry {
@@ -858,6 +983,7 @@ const loadFromHistory = (img: GeneratedImage) => {
 .preview-enter-active,
 .preview-leave-active {
   transition: all 0.2s ease;
+  animation-duration: 0.5s !important;
 }
 
 .preview-enter-from,
@@ -867,18 +993,178 @@ const loadFromHistory = (img: GeneratedImage) => {
 
 /* 响应式 */
 @media (max-width: 768px) {
-  .generate-panel {
-    display: none;
-  }
-
   .vision-page {
+    flex-direction: column;
+    position: relative;
     height: calc(100vh - 60px);
     margin-top: 60px;
   }
 
-  .gallery-grid {
-    padding: 16px;
-    grid-template-columns: repeat(2, 1fr);
+  .mobile-gallery-btn {
+    position: fixed;
+    z-index: 150;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: rgba(10, 10, 10, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-full);
+    color: var(--text-secondary);
+    cursor: grab;
+    backdrop-filter: blur(10px);
+    transition: all 0.15s;
+    touch-action: none;
   }
+
+  .mobile-gallery-btn:active {
+    cursor: grabbing;
+    background: rgba(10, 10, 10, 0.8);
+    transform: scale(1.05);
+  }
+
+  .mobile-gallery-btn:hover {
+    color: var(--text-primary);
+    background: rgba(10, 10, 10, 0.8);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .mobile-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 140;
+  }
+
+  .generate-panel {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: 150;
+    transform: translateY(100%);
+    transition: transform 0.3s ease;
+    border-right: none;
+    border-bottom: none;
+  }
+
+  .generate-panel.mobile-open {
+    transform: translateY(0);
+  }
+
+  .gallery-main {
+    width: 100%;
+    height: 100%;
+  }
+
+  .gallery-header {
+    padding: 12px 16px;
+  }
+
+  .gallery-title {
+    font-size: var(--text-base);
+  }
+
+  .gallery-grid {
+    padding: 12px;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .gallery-grid.masonry {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 120px;
+  }
+
+  .gallery-item {
+    border-radius: var(--radius-md);
+  }
+
+  .image-overlay {
+    gap: 4px;
+  }
+
+  .overlay-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .image-info {
+    padding: 6px;
+  }
+
+  .image-prompt {
+    font-size: 9px;
+  }
+
+  .image-size {
+    font-size: 8px;
+  }
+
+  .history-section {
+    padding: 12px 16px;
+  }
+
+  .history-grid {
+    gap: 6px;
+  }
+
+  .history-item {
+    width: 50px;
+    height: 50px;
+  }
+
+  .empty-state {
+    padding: 40px 16px;
+  }
+
+  .empty-title {
+    font-size: var(--text-lg);
+  }
+
+  .empty-desc {
+    font-size: var(--text-xs);
+  }
+
+  .preview-close {
+    top: -36px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .preview-image {
+    max-height: 70vh;
+  }
+
+  .preview-info {
+    padding: 12px 0;
+  }
+
+  .preview-prompt {
+    font-size: var(--text-xs);
+  }
+
+  .preview-meta {
+    font-size: 9px;
+    gap: 12px;
+  }
+}
+
+/* 动画 */
+/* 动画 */
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.3s ease;
+  animation-duration: 0.5s !important;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
 }
 </style>
